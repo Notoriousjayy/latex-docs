@@ -7,6 +7,7 @@ Source files for **technical documents** within the **security** domain. This is
 | File | Type |
 |---|---|
 | [`open-source-enterprise-security-platform.tex`](open-source-enterprise-security-platform.tex) | LaTeX source |
+| [`securing-long-horizon-multi-agent-ai-systems.tex`](securing-long-horizon-multi-agent-ai-systems.tex) | LaTeX source |
 | [`trivy-scope-and-objectives.tex`](trivy-scope-and-objectives.tex) | LaTeX source |
 
 ## Navigation

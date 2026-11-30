@@ -2,7 +2,7 @@
 
 **Provenance:** Reviewed entries have targeted content inspection; provisional type and subject labels are path-derived and should not be treated as verified. Links identify canonical source files.
 
-## Primary technical references (753)
+## Primary technical references (754)
 
 - [lab 01 boundary and stakeholder discovery](../src/architecture/c4-model/documentation-suite/labs/lab-01-boundary-and-stakeholder-discovery.tex) — c4-model/documentation-suite/labs · **provisional**
 - [lab 02 context model in plantuml](../src/architecture/c4-model/documentation-suite/labs/lab-02-context-model-in-plantuml.tex) — c4-model/documentation-suite/labs · **provisional**
@@ -738,6 +738,7 @@
 - [a09 2025 sec logging alerting failures](../src/security/standards/owasp/a09-2025-sec-logging-alerting-failures.tex) — standards/owasp · **provisional**
 - [a10 2025 mishandling of exceptional conditions](../src/security/standards/owasp/a10-2025-mishandling-of-exceptional-conditions.tex) — standards/owasp · **provisional**
 - [api sec top 10 2023 edition compiled](../src/security/standards/owasp/api-sec-top-10-2023-edition-compiled.tex) — standards/owasp · **provisional**
+- [Securing Long-Horizon Multi-Agent AI Systems](../src/security/technical-documents/securing-long-horizon-multi-agent-ai-systems.tex) — secure AI agent harness engineering · **provisional**
 - [trivy scope and objectives](../src/security/technical-documents/trivy-scope-and-objectives.tex) — security · **provisional**
 - [budget cleaning supply catalog](../src/startups/cleaning-services/budget-cleaning-supply-catalog.tex) — cleaning services · **provisional**
 - [jan pro atlanta pre purchase roadmap](../src/startups/cleaning-services/jan-pro-atlanta-pre-purchase-roadmap.tex) — cleaning services · **provisional**

@@ -2036,7 +2036,7 @@
 - [07 hands on labs](../src/programming/web/micro-frontends/07-hands-on-labs.tex) — web/micro frontends · **provisional**
 - [08 learning curriculum](../src/programming/web/micro-frontends/08-learning-curriculum.tex) — web/micro frontends · **provisional**
 
-## security (257)
+## security (258)
 
 - [Agent Harness Engineering for Application Security: Architecture, Design Patterns, Security Controls, and Enterprise Implementation](../src/security/application-security/agent-harness-engineering/agent-harness-engineering-for-application-security.tex) — application security/agent harness engineering · **reviewed**
 - [01 security foundations](../src/security/application-security/assessment/01-security-foundations.tex) — application security/assessment · **provisional**
@@ -2294,6 +2294,7 @@
 - [api sec top 10 2023 edition compiled](../src/security/standards/owasp/api-sec-top-10-2023-edition-compiled.tex) — standards/owasp · **provisional**
 - [study plan owasp api sec top 10 user stories](../src/security/standards/owasp/study-plan-owasp-api-sec-top-10-user-stories.tex) — standards/owasp · **provisional**
 - [Open-Source Enterprise Security Platform: Reference Architecture and Tool Strategy](../src/security/technical-documents/open-source-enterprise-security-platform.tex) — enterprise security platform architecture · **reviewed**
+- [Securing Long-Horizon Multi-Agent AI Systems](../src/security/technical-documents/securing-long-horizon-multi-agent-ai-systems.tex) — secure AI agent harness engineering · **provisional**
 - [trivy scope and objectives](../src/security/technical-documents/trivy-scope-and-objectives.tex) — security · **provisional**
 
 ## startups (103)
