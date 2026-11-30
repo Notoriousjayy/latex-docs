@@ -3277,6 +3277,15 @@
 - [vault http api with postman quickstart](../src/devops/secrets-management/hashicorp-vault/vault-http-api-with-postman-quickstart.tex) — secrets management/hashicorp vault · **provisional**
 - [vault secure introduction cheat sheet](../src/devops/secrets-management/hashicorp-vault/vault-secure-introduction-cheat-sheet.tex) — secrets management/hashicorp vault · **provisional**
 
+## secure AI agent harness engineering (6)
+
+- [Formal Security Models for AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-formal-security-models.tex) — secure AI agent harness engineering · **provisional**
+- [Threat Modeling and Security Assessment of AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-security-assessment.tex) — secure AI agent harness engineering · **provisional**
+- [Security Design Patterns for AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-security-patterns.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Architecture Description](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-ad.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Engineering](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-engineering.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Reference Implementation](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-reference.tex) — secure AI agent harness engineering · **provisional**
+
 ## security (1)
 
 - [trivy scope and objectives](../src/security/technical-documents/trivy-scope-and-objectives.tex) — security · **provisional**

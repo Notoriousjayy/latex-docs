@@ -2,7 +2,7 @@
 
 **Provenance:** Reviewed entries have targeted content inspection; provisional type and subject labels are path-derived and should not be treated as verified. Links identify canonical source files.
 
-## architecture-document (35)
+## architecture-document (36)
 
 - [Secure AWS Platform: Six Architecture Acceptance Gates](../src/architecture/cloud/reusable-secure-aws-cloud-environment/architecture-and-acceptance-gates.tex) — cloud/reusable-secure-aws-cloud-environment · **provisional**
 - [ADR-0001: Application-aligned repository ownership](../src/architecture/cloud/secure-aws-terraform-repository-deployment/adrs/adr-0001.tex) — cloud/secure-aws-terraform-repository-deployment · **provisional**
@@ -38,9 +38,10 @@
 - [capstone engine architecture description](../src/game-development/game-engine-architecture-suite/architecture-specifications/capstone-engine-architecture-description.tex) — game-engine-architecture-suite/architecture-specifications · **provisional**
 - [render animation physics audio integration](../src/game-development/game-engine-architecture-suite/architecture-specifications/render-animation-physics-audio-integration.tex) — game-engine-architecture-suite/architecture-specifications · **provisional**
 - [subsystem and lifecycle specification](../src/game-development/game-engine-architecture-suite/architecture-specifications/subsystem-and-lifecycle-specification.tex) — game-engine-architecture-suite/architecture-specifications · **provisional**
+- [Secure AI Agent Harness Architecture Description](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-ad.tex) — secure AI agent harness engineering · **provisional**
 - [Open-Source Enterprise Security Platform: Reference Architecture and Tool Strategy](../src/security/technical-documents/open-source-enterprise-security-platform.tex) — enterprise security platform architecture · **reviewed**
 
-## assessment (52)
+## assessment (53)
 
 - [architecture traceability scorecard template](../src/architecture/c4-model/documentation-suite/scorecards/architecture-traceability-scorecard-template.tex) — c4-model/documentation-suite/scorecards · **provisional**
 - [diagram quality scorecard template](../src/architecture/c4-model/documentation-suite/scorecards/diagram-quality-scorecard-template.tex) — c4-model/documentation-suite/scorecards · **provisional**
@@ -93,6 +94,7 @@
 - [04 readiness gap assessment](../src/security/governance-risk-compliance/soc2/04-readiness-gap-assessment.tex) — governance risk compliance/soc2 · **provisional**
 - [07 audit testing handbook](../src/security/governance-risk-compliance/soc2/07-audit-testing-handbook.tex) — governance risk compliance/soc2 · **provisional**
 - [06 vulnerability assessment dfir](../src/security/security-engineering/06-vulnerability-assessment-dfir.tex) — security engineering · **provisional**
+- [Threat Modeling and Security Assessment of AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-security-assessment.tex) — secure AI agent harness engineering · **provisional**
 - [07 audit assessment evidence](../src/security/standards/iso-27000/07-audit-assessment-evidence.tex) — standards/iso 27000 · **provisional**
 
 ## business-plan (2)
@@ -1239,7 +1241,7 @@
 - [ch22 optical network security cornell notes](../src/cornell-notes/security/cybersecurity-reference/platform-network-and-iot/ch22-optical-network-security-cornell-notes.tex) — cybersecurity reference/platform network and iot · **provisional**
 - [ch23 optical wireless security cornell notes](../src/cornell-notes/security/cybersecurity-reference/platform-network-and-iot/ch23-optical-wireless-security-cornell-notes.tex) — cybersecurity reference/platform network and iot · **provisional**
 
-## technical-reference (749)
+## technical-reference (753)
 
 - [lab 01 boundary and stakeholder discovery](../src/architecture/c4-model/documentation-suite/labs/lab-01-boundary-and-stakeholder-discovery.tex) — c4-model/documentation-suite/labs · **provisional**
 - [lab 02 context model in plantuml](../src/architecture/c4-model/documentation-suite/labs/lab-02-context-model-in-plantuml.tex) — c4-model/documentation-suite/labs · **provisional**
@@ -1953,6 +1955,10 @@
 - [03 governance risk and resilience](../src/security/security-engineering/03-governance-risk-and-resilience.tex) — security engineering · **provisional**
 - [04 network cloud defense operations](../src/security/security-engineering/04-network-cloud-defense-operations.tex) — security engineering · **provisional**
 - [05 cryptography identity privacy](../src/security/security-engineering/05-cryptography-identity-privacy.tex) — security engineering · **provisional**
+- [Formal Security Models for AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-formal-security-models.tex) — secure AI agent harness engineering · **provisional**
+- [Security Design Patterns for AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-security-patterns.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Engineering](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-engineering.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Reference Implementation](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-reference.tex) — secure AI agent harness engineering · **provisional**
 - [organizing automating cis benchmarks strategy](../src/security/standards/cis/organizing-automating-cis-benchmarks-strategy.tex) — standards/cis · **provisional**
 - [01 isms foundations vocabulary](../src/security/standards/iso-27000/01-isms-foundations-vocabulary.tex) — standards/iso 27000 · **provisional**
 - [02 governance risk management](../src/security/standards/iso-27000/02-governance-risk-management.tex) — standards/iso 27000 · **provisional**

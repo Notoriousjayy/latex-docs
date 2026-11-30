@@ -2,7 +2,7 @@
 
 **Provenance:** Reviewed entries have targeted content inspection; provisional type and subject labels are path-derived and should not be treated as verified. Links identify canonical source files.
 
-## Primary architecture documents (35)
+## Primary architecture documents (36)
 
 - [Secure AWS Platform: Six Architecture Acceptance Gates](../src/architecture/cloud/reusable-secure-aws-cloud-environment/architecture-and-acceptance-gates.tex) — cloud/reusable-secure-aws-cloud-environment · **provisional**
 - [ADR-0001: Application-aligned repository ownership](../src/architecture/cloud/secure-aws-terraform-repository-deployment/adrs/adr-0001.tex) — cloud/secure-aws-terraform-repository-deployment · **provisional**
@@ -38,4 +38,5 @@
 - [capstone engine architecture description](../src/game-development/game-engine-architecture-suite/architecture-specifications/capstone-engine-architecture-description.tex) — game-engine-architecture-suite/architecture-specifications · **provisional**
 - [render animation physics audio integration](../src/game-development/game-engine-architecture-suite/architecture-specifications/render-animation-physics-audio-integration.tex) — game-engine-architecture-suite/architecture-specifications · **provisional**
 - [subsystem and lifecycle specification](../src/game-development/game-engine-architecture-suite/architecture-specifications/subsystem-and-lifecycle-specification.tex) — game-engine-architecture-suite/architecture-specifications · **provisional**
+- [Secure AI Agent Harness Architecture Description](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-ad.tex) — secure AI agent harness engineering · **provisional**
 - [Open-Source Enterprise Security Platform: Reference Architecture and Tool Strategy](../src/security/technical-documents/open-source-enterprise-security-platform.tex) — enterprise security platform architecture · **reviewed**

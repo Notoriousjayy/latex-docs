@@ -2,7 +2,7 @@
 
 **Provenance:** Reviewed entries have targeted content inspection; provisional type and subject labels are path-derived and should not be treated as verified. Links identify canonical source files.
 
-## Primary assessments (52)
+## Primary assessments (53)
 
 - [architecture traceability scorecard template](../src/architecture/c4-model/documentation-suite/scorecards/architecture-traceability-scorecard-template.tex) — c4-model/documentation-suite/scorecards · **provisional**
 - [diagram quality scorecard template](../src/architecture/c4-model/documentation-suite/scorecards/diagram-quality-scorecard-template.tex) — c4-model/documentation-suite/scorecards · **provisional**
@@ -55,6 +55,7 @@
 - [04 readiness gap assessment](../src/security/governance-risk-compliance/soc2/04-readiness-gap-assessment.tex) — governance risk compliance/soc2 · **provisional**
 - [07 audit testing handbook](../src/security/governance-risk-compliance/soc2/07-audit-testing-handbook.tex) — governance risk compliance/soc2 · **provisional**
 - [06 vulnerability assessment dfir](../src/security/security-engineering/06-vulnerability-assessment-dfir.tex) — security engineering · **provisional**
+- [Threat Modeling and Security Assessment of AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-security-assessment.tex) — secure AI agent harness engineering · **provisional**
 - [07 audit assessment evidence](../src/security/standards/iso-27000/07-audit-assessment-evidence.tex) — standards/iso 27000 · **provisional**
 
 ## Related reviewed sources with secondary assessments content (12)

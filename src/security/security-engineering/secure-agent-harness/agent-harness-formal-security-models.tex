@@ -1,0 +1,166 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,longtable,array,amsmath,amssymb,xcolor,hyperref,listings}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false}
+\begin{document}
+\begin{titlepage}\centering\vspace*{1.2in}\textcolor{blue!45!black}{\Large SECURITY ENGINEERING / TECHNICAL STUDY}\par\vspace{.5in}{\huge\bfseries Formal Security Models for AI Agent Harnesses: Protection Systems, Confidentiality, Integrity, Information Flow, Noninterference, and Security Invariants\par}\vspace{.5in}{\large DOC-04 | Draft reference edition\par}\vfill November 2026\par\end{titlepage}
+\begin{abstract}A mathematical specification and bounded executable abstraction; no proof of the full implementation is claimed.\end{abstract}
+\tableofcontents\clearpage
+\listoffigures\clearpage
+\section{Terminology and scope}
+LLM: large language model; TCB: trusted computing base; PDP: policy decision point; PEP: policy enforcement point; MCP: Model Context Protocol; GHAS: GitHub Advanced Security; AD: architecture description. All six documents describe the same proposed architecture. Only the offline local kernel is implemented; infrastructure and remote integrations remain design obligations.
+
+\section{Protection state and transition semantics}
+Define S as a tuple of principals P, tasks T, resource objects O, access relation M, capability graph C, labels L, policy epoch E, approvals A, budgets B, journal J and resource versions V. An action is a canonical tuple of principal, tenant, session, task, operation, resource, parameters, expected resource version and policy epoch. A transition is admitted only by the trusted effect gate. Model proposals do not modify protection state. The reference implementation is a simplified local projection of this state.
+
+\begin{align}
+M &: P\times O\to 2^{R},\\
+a &= (p,t,o,r,\theta,v,e),\\
+\operatorname{Permit}(S,a,c) &\iff r\in M(p,o)\cap C(c).rights\\
+&\quad\land \operatorname{Bound}(c,p,t)\land\operatorname{Active}(S,c)\\
+&\quad\land e=E\land v=V(o)\land B(t)>0. 
+\end{align}
+Bound includes tenant/session and canonical resource scope; Active requires current time before expiry and no revoked ancestor. Sensitive operations add exact independent approval; all flows add label checks. Effect and precondition check must be indivisible for local state; remote providers require conditional operations or an explicit uncertainty protocol.
+
+\section{Classical models and harness adaptations}
+\subsection{Access Control Matrix}
+\textbf{Source.} BISHOP 2.2, pp. 32–36\par
+\textbf{Definition.} M(p,o) is a set of rights. A request is allowed only if r belongs to M(p,o).\par
+\textbf{Application And Traces.} Administrative transitions grant/revoke rights; safe trace read in matrix; unsafe trace write absent from matrix. No automatic delegation.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{HRU safety}
+\textbf{Source.} BISHOP ch. 3, p. 49\par
+\textbf{Definition.} A state contains subjects, objects and access matrix; commands conditionally enter/delete rights and create/destroy subjects or objects. Safety asks whether a specified right can leak to a cell.\par
+\textbf{Application And Traces.} General safety undecidable; constrain commands, bound resources and analyze the restricted system. A grant that creates an unexpected write right is an unsafe trace.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Take-Grant}
+\textbf{Source.} BISHOP 3.3, p. 56\par
+\textbf{Definition.} Directed rights graph; take and grant edges determine propagation of rights.\par
+\textbf{Application And Traces.} A child read grant subset is admissible; grant of an absent write right is not. This is an attenuation design, not the complete Take-Grant calculus.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Bell-LaPadula}
+\textbf{Source.} BISHOP 5.2, p. 142\par
+\textbf{Definition.} Clearance dominates object classification for read; object classification dominates subject level for write.\par
+\textbf{Application And Traces.} Public sink cannot receive restricted context. Declassification requires trusted transformation; labels do not prove absence of covert channels.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Biba}
+\textbf{Source.} BISHOP 6.2, p. 175\par
+\textbf{Definition.} Strict integrity: subject may read at least its integrity level and write only at or below its level; invocation also constrained.\par
+\textbf{Application And Traces.} A low-watermark adaptation lowers task integrity after untrusted read, blocks high-integrity mutation. Strict Biba and the adaptation are not identical.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Clark-Wilson}
+\textbf{Source.} BISHOP 6.4, p. 183\par
+\textbf{Definition.} Constrained data items modified by certified transformation procedures; integrity verification procedures check validity; user authorization and duty separation apply.\par
+\textbf{Application And Traces.} Validate alert state, independent approval, conditional dismissal and readback. Raw model text is an unconstrained data item.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Chinese Wall}
+\textbf{Source.} BISHOP 8.1, p. 227\par
+\textbf{Definition.} Access history constrains selection of company datasets within conflict classes.\par
+\textbf{Application And Traces.} Reading tenant A evidence can prevent access to competitor B in same conflict class; not equivalent to ordinary static tenant separation.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{RBAC}
+\textbf{Source.} BISHOP 8.4, p. 244\par
+\textbf{Definition.} User-role and role-permission relations; session activates permitted roles.\par
+\textbf{Application And Traces.} AppSec analyst may propose; reviewer authorizes. Roles alone do not bind a request to an exact resource.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{ABAC}
+\textbf{Source.} Applied policy design\par
+\textbf{Definition.} Decision is predicate over subject, object, operation and environment attributes.\par
+\textbf{Application And Traces.} Require repo ownership, finding class and approved time window. Attribute sources must be authenticated.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Capabilities}
+\textbf{Source.} BISHOP ch. 16, p. 507\par
+\textbf{Definition.} Possession of an unforgeable scoped reference conveys authority under the protection system.\par
+\textbf{Application And Traces.} Use opaque task-bound handles; delegation intersects rights and lifetime; no prompt-supplied token.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Lattice flow}
+\textbf{Source.} BISHOP ch. 17; Appendix A p. 1153\par
+\textbf{Definition.} Partial order with joins and meets; aggregate secrecy by join and integrity by meet.\par
+\textbf{Application And Traces.} Labels conservatively approximate flows. Implicit flows and aggregation can still leak.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Noninterference}
+\textbf{Source.} BISHOP 9.2, p. 259\par
+\textbf{Definition.} Low-observable traces should be unchanged by removal or variation of high inputs under the stated model.\par
+\textbf{Application And Traces.} Compare two traces with same low actions and different secrets. A denied operation alone does not prove observational equivalence.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Policy composition}
+\textbf{Source.} BISHOP ch. 9, p. 255\par
+\textbf{Definition.} Admissible transitions satisfy every applicable policy; model composition requires preservation arguments.\par
+\textbf{Application And Traces.} Combine access, flow, approval and budget; denial in any conjunct blocks effect. Exceptions change the formal policy and require review.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\subsection{Availability}
+\textbf{Source.} BISHOP ch. 7, p. 201\par
+\textbf{Definition.} Bound resource consumption and specify service obligations under assumptions.\par
+\textbf{Application And Traces.} Consume budget before effects; starvation, rate limits and scheduling need separate liveness analysis.\par
+\textbf{Limitations.} Model assumptions apply only to its stated subjects, objects and transitions; this adaptation does not prove deployment security.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-12.png}
+\caption{Confidentiality (DIA-012). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-13.png}
+\caption{Integrity (DIA-013). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-14.png}
+\caption{Clark-Wilson transaction (DIA-014). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\section{Information flow and delegation predicates}
+\begin{align}
+\ell_C(t') &= \ell_C(t)\sqcup\ell_C(input),\\
+\ell_I(t') &= \ell_I(t)\sqcap\ell_I(input),\\
+\operatorname{Release}(t,d)&\implies \ell_C(t)\preceq\ell_C(d),\\
+C(child).rights&\subseteq C(parent).rights,\\
+C(child).expiry&\le C(parent).expiry,\\
+B(t)'&=B(t)-1\quad\text{for each admitted effect.}
+\end{align}
+Approval binds H(canonical action, task, epoch); validate authenticated independent approver, nonce and expiry. The digest is not authentication on its own. Noninterference requires a relation between executions, whereas most invariants below are single-state or transition safety properties.
+
+\section{Security invariants}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
+\textbf{Invariant} & \textbf{Required property} & \textbf{Evidence status}\\ \hline
+\endfirsthead
+\textbf{Invariant} & \textbf{Required property} & \textbf{Evidence status}\\ \hline
+\endhead
+INV-001 Mediation & No effect without a current bound decision. & test\_default\_deny\\ \hline
+INV-002 Authority & Requested right belongs to both sets. & test\_default\_deny\\ \hline
+INV-003 Delegation & Child rights subset parent; expiry no later. & test\_no\_amplification\\ \hline
+INV-004 Revocation & Every ancestor active at local effect. & test\_revocation\\ \hline
+INV-005 Expiry & Now strictly before expiry. & test\_expiry\\ \hline
+INV-006 Isolation & Resource tenant equals task tenant; task identity matches. & test\_cross\_tenant\\ \hline
+INV-007 Confidentiality & Output label dominates task secrecy and fits sink. & test\_egress\_labels\\ \hline
+INV-008 Integrity & Claimed integrity no greater than context integrity. & test\_context\_taint\\ \hline
+INV-009 Approval & Approver independent; token fresh and exact. & test\_binding\\ \hline
+INV-010 Replay & Approval cannot authorize two effects. & test\_replay\\ \hline
+INV-011 Policy freshness & Decision uses current policy epoch. & test\_policy\_epoch\\ \hline
+INV-012 Transaction & No lost update for local fixture. & test\_concurrency\\ \hline
+INV-013 Budget & Budget never negative. & test\_budget\\ \hline
+INV-014 Audit & Recorded hash chain verifies against trusted head. & test\_audit\\ \hline
+INV-015 Schema & Only recognized operation and bounded data enter gate. & test\_schema\\ \hline
+INV-016 Confinement & No worker access outside granted handles. & Not implemented / design obligation\\ \hline
+INV-017 Egress & All actual egress goes through gateway. & Not implemented / design obligation\\ \hline
+INV-018 Endorsement & Integrity increase requires independent endorsement. & Not implemented / design obligation\\ \hline
+INV-019 Declassification & Lower label requires validated declassification event. & Not implemented / design obligation\\ \hline
+INV-020 Failure & No automatic retry of unknown non-idempotent mutation. & Not implemented / design obligation\\ \hline
+\end{longtable}
+\section{Executable abstraction and verification}
+Harness.tla and Harness.cfg model finite delegation, revocation, policy epochs, single-use approvals and budget. TLC was unavailable and the specification is not checked. The separate Python explorer enumerates 120 reachable states of a simplified seven-variable model; no approval/budget violation was observed. Removing the approval guard produced the trace delegate, dismiss. This is a bounded exploration of an abstraction, not a proof of the TLA+ model or Python implementation. The model abstracts expiry, exact action digest, data labels, distributed state and identity. No fairness/liveness guarantee is asserted.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-21.png}
+\caption{Execution states (DIA-021). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+Run python formal-models/explore.py from the suite directory. For TLC, install tla2tools.jar and execute the command in formal-models/README.md. Map every additional production invariant to a transition and test; inspect counterexamples before claiming assurance.
+
+\section{Conclusion}
+Security rests on independently enforced policy, validated state transitions and evidence. Each claim is conditional on its threat model and trusted computing base; missing evidence is a gap, not a passed control.
+
+\section{References}
+[BISHOP] Matt Bishop, Computer Security: Art and Science, 2nd ed., Pearson, 2019. Ch. 1–11, 13–31; Appendices A, D, E, H; printed pages from supplied edition.
+
+[VB] Paul Clements et al., Documenting Software Architectures: Views and Beyond, 2nd ed., Addison-Wesley, 2010. Ch. 1–10; view packets and beyond views, pp. 337–350.
+
+[ISO] ISO/IEC/IEEE 42010:2022, Software, systems and enterprise — Architecture description. Clauses 4–8; architecture description requirements pp. 19–25; viewpoint/model kind pp. 27–28.
+
+[SS] J. H. Saltzer and M. D. Schroeder, The Protection of Information in Computer Systems, Proceedings of the IEEE 63(9), 1975. Design principles; classical reference; no live external verification.
+
+\end{document}
