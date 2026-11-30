@@ -2,7 +2,7 @@
 
 **Provenance:** Reviewed entries have targeted content inspection; provisional type and subject labels are path-derived and should not be treated as verified. Links identify canonical source files.
 
-## Primary technical references (749)
+## Primary technical references (753)
 
 - [lab 01 boundary and stakeholder discovery](../src/architecture/c4-model/documentation-suite/labs/lab-01-boundary-and-stakeholder-discovery.tex) — c4-model/documentation-suite/labs · **provisional**
 - [lab 02 context model in plantuml](../src/architecture/c4-model/documentation-suite/labs/lab-02-context-model-in-plantuml.tex) — c4-model/documentation-suite/labs · **provisional**
@@ -716,6 +716,10 @@
 - [03 governance risk and resilience](../src/security/security-engineering/03-governance-risk-and-resilience.tex) — security engineering · **provisional**
 - [04 network cloud defense operations](../src/security/security-engineering/04-network-cloud-defense-operations.tex) — security engineering · **provisional**
 - [05 cryptography identity privacy](../src/security/security-engineering/05-cryptography-identity-privacy.tex) — security engineering · **provisional**
+- [Formal Security Models for AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-formal-security-models.tex) — secure AI agent harness engineering · **provisional**
+- [Security Design Patterns for AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-security-patterns.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Engineering](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-engineering.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Reference Implementation](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-reference.tex) — secure AI agent harness engineering · **provisional**
 - [organizing automating cis benchmarks strategy](../src/security/standards/cis/organizing-automating-cis-benchmarks-strategy.tex) — standards/cis · **provisional**
 - [01 isms foundations vocabulary](../src/security/standards/iso-27000/01-isms-foundations-vocabulary.tex) — standards/iso 27000 · **provisional**
 - [02 governance risk management](../src/security/standards/iso-27000/02-governance-risk-management.tex) — standards/iso 27000 · **provisional**

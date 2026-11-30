@@ -1,0 +1,3 @@
+# Abstract state model
+
+Run `java -cp tla2tools.jar tlc2.TLC -config Harness.cfg Harness.tla`. TLC was unavailable in the authoring runtime; syntax and model checking remain unverified. Approval here abstracts an independent authenticated reviewer; the model omits exact request parameters, wall-clock expiry, labels, and durable effects. No liveness claim: revocation or policy churn may legitimately prevent progress. Suggested mutant: remove the approval guard from Execute; extend the effect record with approval-at-execution and check every dismissal has evidence. The bundled Python bounded explorer checks analogous small-state guards separately, not the TLA+ syntax or semantics.

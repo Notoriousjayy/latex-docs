@@ -1,0 +1,144 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,longtable,array,amsmath,amssymb,xcolor,hyperref,listings}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false}
+\begin{document}
+\begin{titlepage}\centering\vspace*{1.2in}\textcolor{blue!45!black}{\Large SECURITY ENGINEERING / TECHNICAL STUDY}\par\vspace{.5in}{\huge\bfseries Secure AI Agent Harness Engineering: Classical Security Models, Reference Monitor Architecture, Information Flow Control, Confinement, and Formal Security Assurance\par}\vspace{.5in}{\large DOC-01 | Draft reference edition\par}\vfill November 2026\par\end{titlepage}
+\begin{abstract}A vendor-neutral engineering guide treating model proposals as untrusted inputs to an independent enforcement boundary.\end{abstract}
+\tableofcontents\clearpage
+\listoffigures\clearpage
+\section{Terminology and scope}
+LLM: large language model; TCB: trusted computing base; PDP: policy decision point; PEP: policy enforcement point; MCP: Model Context Protocol; GHAS: GitHub Advanced Security; AD: architecture description. All six documents describe the same proposed architecture. Only the offline local kernel is implemented; infrastructure and remote integrations remain design obligations.
+
+\section{Security foundations}
+Classical computer security distinguishes confidentiality, integrity and availability, policy from enforcement mechanism, and assumptions from assurance (BISHOP ch. 1, pp. 3–15; ch. 4). A model can propose a syntactically valid action that violates user intent. A system prompt is an instruction, not a privilege boundary. Treat model output as an untrusted request and make the trusted controller the only route to effects. The reference monitor must be non-bypassable, tamper resistant and small enough to analyze; the deployment must establish those properties, not merely name a Python class.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-01.png}
+\caption{System context (DIA-001). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-02.png}
+\caption{Trust boundaries and TCB (DIA-002). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{Protection state and safety}
+The access matrix maps subject and object to rights; changing the matrix is itself a privileged transition. HRU asks whether a right can appear in an unauthorized cell; general safety is undecidable, so a harness restricts grants to bounded, attenuating operations. Take-Grant models propagation through a rights graph. A task handle is not proof of identity; bind it to authenticated principal, task and resource.
+
+\subsection{Confidentiality and integrity}
+Bell-LaPadula prevents reading above clearance and writing to lower confidentiality levels. Strict Biba prevents reading lower-integrity objects and writing to higher-integrity objects. A mixed-trust task cannot satisfy strict Biba while freely reading untrusted evidence; this design uses conservative low-watermark labels and separate trusted validation. Clark-Wilson constrains modifications to certified transformations, with integrity verification and separation of duty. The Chinese Wall model constrains access based on prior conflict-of-interest choices. RBAC supplies role assignment, ABAC evaluates context, and capabilities restrict exercised authority. See DOC-04 for exact model distinctions.
+
+\subsection{Availability and composition}
+Budgets limit actions, time, recursion and cost; host-level quotas address CPU, memory and file descriptors. A token budget does not bound subprocess resource consumption. Policy composition uses intersection of applicable restrictions; explicit exceptions require separate authorization. Noninterference concerns observations over traces, not merely absence of one unauthorized call; timing and shared infrastructure remain channels.
+
+\subsection{Identity and credentials}
+Authenticate initiating users externally, create task identities and issue scoped handles. Credential broker alone exchanges handles for short-lived provider credentials. No secret belongs in model context or logs. Revocation must invalidate descendants and be checked before effects; remote in-flight actions need reconciliation.
+
+\subsection{Information flow and confinement}
+Ingress classifies source provenance. Join confidentiality and meet integrity across all data available to reasoning. For untrusted inputs, a trusted validation path may endorse a narrowly scoped fact, never the entire prompt. Egress includes the model provider, telemetry, errors, tools and network. Deploy generated code in an OS-isolated worker, no host socket, minimal read-only mounts, resource quotas and default-deny egress. Containers share a kernel; microVMs add a hypervisor boundary but still depend on host and device configuration. Covert channels cannot be eliminated by labels alone.
+
+\subsection{Formal assurance and auditing}
+Specify preconditions and transitions, then test the actual boundary. A bounded model checker explores finite states under assumptions; a proof requires a stated model and reasoning. An implementation test cannot establish all possible traces. Correlate a canonical request digest, policy version, permit, approval, intent and outcome. Hash chains without external anchoring cannot detect full rewriting or truncation. Avoid storing raw secrets.
+
+\subsection{Enterprise use and governance}
+Coding agents need repository scopes, branch isolation, review, CI and controlled deployment. Research agents need destination classification and source provenance. AppSec agents can propose alert dispositions from evidence, but only an independent policy and approval path may authorize mutation. Dismissal is not remediation: require scanner re-evaluation or other evidence of a fix. Distinguish false positive, used in test and mitigated; risk acceptance follows separate governance.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-08.png}
+\caption{Tool invocation (DIA-008). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-15.png}
+\caption{Context provenance (DIA-015). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-18.png}
+\caption{Confinement (DIA-018). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-25.png}
+\caption{AppSec workflow (DIA-025). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\section{Design principles and enforcement}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}}
+\textbf{Principle} & \textbf{Mechanism} & \textbf{Evidence}\\ \hline
+\endfirsthead
+\textbf{Principle} & \textbf{Mechanism} & \textbf{Evidence}\\ \hline
+\endhead
+Economy of mechanism & Small typed kernel & Review privileged call graph\\ \hline
+Fail-safe defaults & Explicit allow only & Negative cases\\ \hline
+Complete mediation & All effects through PEP & Boundary bypass tests\\ \hline
+Open design & Published policy semantics & Independent review\\ \hline
+Separation of privilege & Independent approver & Approval binding tests\\ \hline
+Least privilege & Scoped capability & Subset tests\\ \hline
+Least common mechanism & Separate compartments & Tenant isolation tests\\ \hline
+Psychological acceptability & Clear approval request & Usability evaluation\\ \hline
+\end{longtable}
+\section{Requirements baseline}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}}
+\textbf{Requirement} & \textbf{Enforcement} & \textbf{Residual}\\ \hline
+\endfirsthead
+\textbf{Requirement} & \textbf{Enforcement} & \textbf{Residual}\\ \hline
+\endhead
+SEC-001: Every protected effect must enter the policy gate. & Private adapter endpoints; bind canonical operation and resource. & Direct adapter reachability outside process is unverified.\\ \hline
+SEC-002: Grant only explicit task rights. & Intersection of principal policy and capability rights. & Root identity is an external assumption.\\ \hline
+SEC-003: Child rights must not exceed parent authority. & Check rights, tenant, session, clearance, expiry and ancestry. & Cross-process delegation not implemented.\\ \hline
+SEC-004: Reject revoked or expired grants. & Server-side handle registry and ancestor checks. & Remote in-flight effects cannot be recalled.\\ \hline
+SEC-005: Reject expired grant even if previously authorized. & Trusted monotonic clock and validity interval. & Distributed clock semantics absent.\\ \hline
+SEC-006: Reject cross-tenant and cross-session operations. & Tenant-qualified resource and task-bound capability. & Storage isolation outside process not tested.\\ \hline
+SEC-007: Deny disclosure to lower-class sinks. & Conservative task secrecy join and public sink check. & Implicit flows, timing and external model input not covered.\\ \hline
+SEC-008: Do not let untrusted context acquire high-integrity authority. & Trusted ingress integrity meet; privileged mutation checks. & No trusted endorsement implementation.\\ \hline
+SEC-009: Independent approval binds exact canonical action. & Digest includes task, parameters, resource version and policy epoch. & Approver authentication assumed.\\ \hline
+SEC-010: Consume approval once before local effect. & Single-use record under same lock. & Crash consistency not provided.\\ \hline
+SEC-011: Reject stale approvals after policy update. & Version policy and recompute digest; reevaluate rights. & No distributed transaction guarantee.\\ \hline
+SEC-012: Validate state version and postcondition. & Compare local version and check changed state under lock. & Remote API conditional update may not exist.\\ \hline
+SEC-013: Limit execution per registered task. & Atomic counter before effect. & Failed proposals can exhaust CPU; wall-clock limits absent.\\ \hline
+SEC-014: Correlate decision and completion without secret payloads. & Hash-linked event records and external checkpoint design. & In-memory log not durable; truncation without anchor undetected.\\ \hline
+SEC-015: Reject unknown actions and malformed data. & Fixed action set and bounded string payload. & General JSON and path canonicalization not implemented.\\ \hline
+SEC-016: Untrusted code must run outside controller trust domain. & OS boundary, read-only mounts, no host socket, quota. & OS isolation not implemented or tested.\\ \hline
+SEC-017: Route external requests through destination policy. & Default-deny network namespace and allowlisted proxy. & No network tools in offline prototype.\\ \hline
+SEC-018: Only trusted validator may raise integrity. & Separate validator attests exact bytes and schema. & Not implemented; conservative denial.\\ \hline
+SEC-019: Only authorized transformation may lower secrecy. & Purpose-limited redaction with independent authorization. & Not implemented; conservative denial.\\ \hline
+SEC-020: Fail closed and reconcile uncertain effects. & Durable intent, idempotency key, outcome readback. & Durable recovery not implemented.\\ \hline
+\end{longtable}
+\section{Reading sequence and source mapping}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.39\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}}
+\textbf{Bishop chapter / printed page} & \textbf{Harness application}\\ \hline
+\endfirsthead
+\textbf{Bishop chapter / printed page} & \textbf{Harness application}\\ \hline
+\endhead
+1–4 / 3, 31, 49, 109 & Policy, protection state, privilege safety\\ \hline
+5–9 / 141, 173, 201, 227, 255 & Confidentiality, integrity, availability and composition\\ \hline
+10–11 / 289, 331 & Cryptography and credentials\\ \hline
+13–16 / 415, 455, 471, 507 & Identity and reference enforcement\\ \hline
+17–18 / 539, 579 & Information flow and confinement\\ \hline
+19–22 / 627, 649, 699, 727 & Assurance and verification\\ \hline
+23–27 / 775, 825, 879, 917, 959 & Threats, audit and response\\ \hline
+28–31 / 1005, 1035, 1073, 1099 & Network, system and program security\\ \hline
+Appendices A, D, E, H / 1153, 1171, 1179, 1247 & Lattices, VMs, logic and programming rules\\ \hline
+\end{longtable}
+\section{Proposed maturity roadmap}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.73\linewidth}}
+\textbf{Level} & \textbf{Entry and exit evidence}\\ \hline
+\endfirsthead
+\textbf{Level} & \textbf{Entry and exit evidence}\\ \hline
+\endhead
+0 & Inventory unconstrained effects; prohibit production use.\\ \hline
+1 & Typed tool schemas; reject malformed actions.\\ \hline
+2 & Central authorization; negative tests and route inventory.\\ \hline
+3 & Scoped grants; revocation and delegation tests.\\ \hline
+4 & Label-aware egress and real worker isolation; independent penetration tests.\\ \hline
+5 & Independent approval, evidence, audit and incident exercises.\\ \hline
+6 & Formal specification and CI regression; bounded checks and independent assessment, not a universal proof.\\ \hline
+\end{longtable}
+Isolation and approval increase latency and cost; small scopes reduce blast radius but complicate workflows. Measure denial rates, approval latency, resource use and control failures before expanding deployment.
+
+\section{Conclusion}
+Security rests on independently enforced policy, validated state transitions and evidence. Each claim is conditional on its threat model and trusted computing base; missing evidence is a gap, not a passed control.
+
+\section{References}
+[BISHOP] Matt Bishop, Computer Security: Art and Science, 2nd ed., Pearson, 2019. Ch. 1–11, 13–31; Appendices A, D, E, H; printed pages from supplied edition.
+
+[VB] Paul Clements et al., Documenting Software Architectures: Views and Beyond, 2nd ed., Addison-Wesley, 2010. Ch. 1–10; view packets and beyond views, pp. 337–350.
+
+[ISO] ISO/IEC/IEEE 42010:2022, Software, systems and enterprise — Architecture description. Clauses 4–8; architecture description requirements pp. 19–25; viewpoint/model kind pp. 27–28.
+
+[SS] J. H. Saltzer and M. D. Schroeder, The Protection of Information in Computer Systems, Proceedings of the IEEE 63(9), 1975. Design principles; classical reference; no live external verification.
+
+\end{document}

@@ -15,6 +15,10 @@ Source files for **security engineering** within the **security** domain. This i
 | [`07-hands-on-implementation-handbook.tex`](07-hands-on-implementation-handbook.tex) | LaTeX source |
 | [`08-training-curriculum-reference-index.tex`](08-training-curriculum-reference-index.tex) | LaTeX source |
 
+## Secure AI agent harness engineering
+
+- [Secure AI Agent Harness Engineering documentation suite](secure-agent-harness/README.md) — six technical documents, architecture models, formal specifications, and offline reference implementation.
+
 ## Navigation
 
 See the [security index](../README.md) for the parent collection and related material.

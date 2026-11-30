@@ -1,0 +1,525 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,longtable,array,amsmath,amssymb,xcolor,hyperref,listings}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false}
+\begin{document}
+\begin{titlepage}\centering\vspace*{1.2in}\textcolor{blue!45!black}{\Large SECURITY ENGINEERING / TECHNICAL STUDY}\par\vspace{.5in}{\huge\bfseries Security Design Patterns for AI Agent Harnesses: Reference Monitors, Capability-Based Authorization, Context Integrity, Confinement, and Secure Agent Delegation\par}\vspace{.5in}{\large DOC-03 | Draft reference edition\par}\vfill November 2026\par\end{titlepage}
+\begin{abstract}A catalog of reusable control designs, with applicability, limitations and verification obligations.\end{abstract}
+\tableofcontents\clearpage
+\listoffigures\clearpage
+\section{Terminology and scope}
+LLM: large language model; TCB: trusted computing base; PDP: policy decision point; PEP: policy enforcement point; MCP: Model Context Protocol; GHAS: GitHub Advanced Security; AD: architecture description. All six documents describe the same proposed architecture. Only the offline local kernel is implemented; infrastructure and remote integrations remain design obligations.
+
+\section{Pattern selection and application}
+Select patterns based on threatened property and enforcement location; patterns compose but do not substitute for isolation. Each card uses the shared CTRL identifier. Diagrams are reusable structural presentations; refer to DOC-02 for element responsibilities.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.19\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
+\textbf{Pattern} & \textbf{Control} & \textbf{Primary structural diagram}\\ \hline
+\endfirsthead
+\textbf{Pattern} & \textbf{Control} & \textbf{Primary structural diagram}\\ \hline
+\endhead
+PAT-001 Reference Monitor & CTRL-001 & DIA-006\\ \hline
+PAT-002 Security Kernel & CTRL-001 & DIA-002\\ \hline
+PAT-003 Default-Deny Tool Router & CTRL-002 & DIA-007\\ \hline
+PAT-004 Capability-Scoped Tool & CTRL-002 & DIA-009\\ \hline
+PAT-005 Attenuated Delegation & CTRL-003 & DIA-009\\ \hline
+PAT-006 Short-Lived Credential Broker & CTRL-005 & DIA-010\\ \hline
+PAT-007 Independent Approval Gate & CTRL-009 & DIA-011\\ \hline
+PAT-008 Policy-as-Code & CTRL-011 & DIA-007\\ \hline
+PAT-009 Complete Mediation & CTRL-001 & DIA-008\\ \hline
+PAT-010 Confused Deputy Prevention & CTRL-002 & DIA-006\\ \hline
+PAT-011 Context Integrity Gateway & CTRL-008 & DIA-015\\ \hline
+PAT-012 Provenance-Aware Context & CTRL-008 & DIA-015\\ \hline
+PAT-013 Compartmentalized Agent Memory & CTRL-006 & DIA-016\\ \hline
+PAT-014 Confidentiality-Aware Egress & CTRL-007 & DIA-020\\ \hline
+PAT-015 Controlled Declassification & CTRL-019 & DIA-017\\ \hline
+PAT-016 Trusted Endorsement & CTRL-018 & DIA-017\\ \hline
+PAT-017 Tool Result Validation & CTRL-015 & DIA-008\\ \hline
+PAT-018 Isolated Execution Sandbox & CTRL-016 & DIA-018\\ \hline
+PAT-019 Ephemeral Execution Environment & CTRL-016 & DIA-024\\ \hline
+PAT-020 Bounded Execution & CTRL-013 & DIA-021\\ \hline
+PAT-021 Secure MCP Gateway & CTRL-017 & DIA-019\\ \hline
+PAT-022 Validated Transaction Executor & CTRL-012 & DIA-014\\ \hline
+PAT-023 Postcondition Verification & CTRL-012 & DIA-026\\ \hline
+PAT-024 Tamper-Evident Journal & CTRL-014 & DIA-022\\ \hline
+PAT-025 Security Invariant Verification & CTRL-020 & DIA-023\\ \hline
+\end{longtable}
+\subsection{PAT-001: Reference Monitor}
+\textbf{Intent.} Every protected effect must enter the policy gate.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where mediation is a concern.\par
+\textbf{Problem.} Direct adapter reachability outside process is unverified.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Expose one typed effect port; make direct adapters unreachable.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-001: No effect without a current bound decision.\par
+\textbf{Implementation.} Private adapter endpoints; bind canonical operation and resource.\par
+\textbf{Failure Modes.} Direct adapter reachability outside process is unverified.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_default\_deny\par
+\textbf{Related.} CTRL-001, SEC-001; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-06.png}
+\caption{Reference monitor (DIA-006). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-002: Security Kernel}
+\textbf{Intent.} Every protected effect must enter the policy gate.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where mediation is a concern.\par
+\textbf{Problem.} Direct adapter reachability outside process is unverified.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Reduce privileged code to parsing, authorization and effect dispatch.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-001: No effect without a current bound decision.\par
+\textbf{Implementation.} Private adapter endpoints; bind canonical operation and resource.\par
+\textbf{Failure Modes.} Direct adapter reachability outside process is unverified.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_default\_deny\par
+\textbf{Related.} CTRL-001, SEC-001; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-02.png}
+\caption{Trust boundaries and TCB (DIA-002). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-003: Default-Deny Tool Router}
+\textbf{Intent.} Grant only explicit task rights.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where authority is a concern.\par
+\textbf{Problem.} Root identity is an external assumption.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Missing rule or provider failure yields deny, not a default tool.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-002: Requested right belongs to both sets.\par
+\textbf{Implementation.} Intersection of principal policy and capability rights.\par
+\textbf{Failure Modes.} Root identity is an external assumption.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_default\_deny\par
+\textbf{Related.} CTRL-002, SEC-002; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-07.png}
+\caption{PDP and PEP (DIA-007). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-004: Capability-Scoped Tool}
+\textbf{Intent.} Grant only explicit task rights.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where authority is a concern.\par
+\textbf{Problem.} Root identity is an external assumption.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Use opaque server-side handles bound to task and exact rights.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-002: Requested right belongs to both sets.\par
+\textbf{Implementation.} Intersection of principal policy and capability rights.\par
+\textbf{Failure Modes.} Root identity is an external assumption.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_default\_deny\par
+\textbf{Related.} CTRL-002, SEC-002; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-09.png}
+\caption{Delegation (DIA-009). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-005: Attenuated Delegation}
+\textbf{Intent.} Child rights must not exceed parent authority.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where delegation is a concern.\par
+\textbf{Problem.} Cross-process delegation not implemented.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Intersect parent, child policy and delegated rights; cap expiry.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-003: Child rights subset parent; expiry no later.\par
+\textbf{Implementation.} Check rights, tenant, session, clearance, expiry and ancestry.\par
+\textbf{Failure Modes.} Cross-process delegation not implemented.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_no\_amplification\par
+\textbf{Related.} CTRL-003, SEC-003; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-09.png}
+\caption{Delegation (DIA-009). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-006: Short-Lived Credential Broker}
+\textbf{Intent.} Reject expired grant even if previously authorized.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where expiry is a concern.\par
+\textbf{Problem.} Distributed clock semantics absent.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Exchange a scoped handle for a provider token just in time; never include it in context.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-005: Now strictly before expiry.\par
+\textbf{Implementation.} Trusted monotonic clock and validity interval.\par
+\textbf{Failure Modes.} Distributed clock semantics absent.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_expiry\par
+\textbf{Related.} CTRL-005, SEC-005; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-10.png}
+\caption{Revocation (DIA-010). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-007: Independent Approval Gate}
+\textbf{Intent.} Independent approval binds exact canonical action.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where approval is a concern.\par
+\textbf{Problem.} Approver authentication assumed.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Bind independent review to digest, epoch and resource version.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-009: Approver independent; token fresh and exact.\par
+\textbf{Implementation.} Digest includes task, parameters, resource version and policy epoch.\par
+\textbf{Failure Modes.} Approver authentication assumed.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_binding\par
+\textbf{Related.} CTRL-009, SEC-009; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-11.png}
+\caption{Approval (DIA-011). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-008: Policy-as-Code}
+\textbf{Intent.} Reject stale approvals after policy update.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where policy freshness is a concern.\par
+\textbf{Problem.} No distributed transaction guarantee.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Version policy separately; reevaluate on dispatch.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-011: Decision uses current policy epoch.\par
+\textbf{Implementation.} Version policy and recompute digest; reevaluate rights.\par
+\textbf{Failure Modes.} No distributed transaction guarantee.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_policy\_epoch\par
+\textbf{Related.} CTRL-011, SEC-011; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-07.png}
+\caption{PDP and PEP (DIA-007). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-009: Complete Mediation}
+\textbf{Intent.} Every protected effect must enter the policy gate.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where mediation is a concern.\par
+\textbf{Problem.} Direct adapter reachability outside process is unverified.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Intercept reads, writes, subprocesses, egress and memory, including alternate routes.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-001: No effect without a current bound decision.\par
+\textbf{Implementation.} Private adapter endpoints; bind canonical operation and resource.\par
+\textbf{Failure Modes.} Direct adapter reachability outside process is unverified.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_default\_deny\par
+\textbf{Related.} CTRL-001, SEC-001; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-08.png}
+\caption{Tool invocation (DIA-008). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-010: Confused Deputy Prevention}
+\textbf{Intent.} Grant only explicit task rights.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where authority is a concern.\par
+\textbf{Problem.} Root identity is an external assumption.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Use caller-bound authority instead of gateway ambient privileges.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-002: Requested right belongs to both sets.\par
+\textbf{Implementation.} Intersection of principal policy and capability rights.\par
+\textbf{Failure Modes.} Root identity is an external assumption.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_default\_deny\par
+\textbf{Related.} CTRL-002, SEC-002; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-06.png}
+\caption{Reference monitor (DIA-006). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-011: Context Integrity Gateway}
+\textbf{Intent.} Do not let untrusted context acquire high-integrity authority.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where integrity is a concern.\par
+\textbf{Problem.} No trusted endorsement implementation.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Ingress labels originate from trusted metadata, not prompt text.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-008: Claimed integrity no greater than context integrity.\par
+\textbf{Implementation.} Trusted ingress integrity meet; privileged mutation checks.\par
+\textbf{Failure Modes.} No trusted endorsement implementation.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_context\_taint\par
+\textbf{Related.} CTRL-008, SEC-008; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-15.png}
+\caption{Context provenance (DIA-015). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-012: Provenance-Aware Context}
+\textbf{Intent.} Do not let untrusted context acquire high-integrity authority.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where integrity is a concern.\par
+\textbf{Problem.} No trusted endorsement implementation.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Join secrecy and meet integrity across task inputs.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-008: Claimed integrity no greater than context integrity.\par
+\textbf{Implementation.} Trusted ingress integrity meet; privileged mutation checks.\par
+\textbf{Failure Modes.} No trusted endorsement implementation.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_context\_taint\par
+\textbf{Related.} CTRL-008, SEC-008; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-15.png}
+\caption{Context provenance (DIA-015). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-013: Compartmentalized Agent Memory}
+\textbf{Intent.} Reject cross-tenant and cross-session operations.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where isolation is a concern.\par
+\textbf{Problem.} Storage isolation outside process not tested.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Scope keys and retrieval by tenant, session and task.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-006: Resource tenant equals task tenant; task identity matches.\par
+\textbf{Implementation.} Tenant-qualified resource and task-bound capability.\par
+\textbf{Failure Modes.} Storage isolation outside process not tested.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_cross\_tenant\par
+\textbf{Related.} CTRL-006, SEC-006; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-16.png}
+\caption{Memory compartments (DIA-016). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-014: Confidentiality-Aware Egress}
+\textbf{Intent.} Deny disclosure to lower-class sinks.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where confidentiality is a concern.\par
+\textbf{Problem.} Implicit flows, timing and external model input not covered.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Check source classification and destination before release.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-007: Output label dominates task secrecy and fits sink.\par
+\textbf{Implementation.} Conservative task secrecy join and public sink check.\par
+\textbf{Failure Modes.} Implicit flows, timing and external model input not covered.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_egress\_labels\par
+\textbf{Related.} CTRL-007, SEC-007; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-20.png}
+\caption{Egress enforcement (DIA-020). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-015: Controlled Declassification}
+\textbf{Intent.} Only authorized transformation may lower secrecy.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where declassification is a concern.\par
+\textbf{Problem.} Not implemented; conservative denial.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Release only independently approved, transformed data.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-019: Lower label requires validated declassification event.\par
+\textbf{Implementation.} Purpose-limited redaction with independent authorization.\par
+\textbf{Failure Modes.} Not implemented; conservative denial.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} Design-only; test actual enforcement boundary before deployment.\par
+\textbf{Related.} CTRL-019, SEC-019; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-17.png}
+\caption{Declassification and endorsement (DIA-017). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-016: Trusted Endorsement}
+\textbf{Intent.} Only trusted validator may raise integrity.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where endorsement is a concern.\par
+\textbf{Problem.} Not implemented; conservative denial.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Raise integrity only for exact validated content and intended use.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-018: Integrity increase requires independent endorsement.\par
+\textbf{Implementation.} Separate validator attests exact bytes and schema.\par
+\textbf{Failure Modes.} Not implemented; conservative denial.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} Design-only; test actual enforcement boundary before deployment.\par
+\textbf{Related.} CTRL-018, SEC-018; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-17.png}
+\caption{Declassification and endorsement (DIA-017). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-017: Tool Result Validation}
+\textbf{Intent.} Reject unknown actions and malformed data.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where schema is a concern.\par
+\textbf{Problem.} General JSON and path canonicalization not implemented.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Treat outputs as data, schema-check and classify before reuse.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-015: Only recognized operation and bounded data enter gate.\par
+\textbf{Implementation.} Fixed action set and bounded string payload.\par
+\textbf{Failure Modes.} General JSON and path canonicalization not implemented.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_schema\par
+\textbf{Related.} CTRL-015, SEC-015; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-08.png}
+\caption{Tool invocation (DIA-008). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-018: Isolated Execution Sandbox}
+\textbf{Intent.} Untrusted code must run outside controller trust domain.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where confinement is a concern.\par
+\textbf{Problem.} OS isolation not implemented or tested.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Run generated code in a separate OS-enforced security domain.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-016: No worker access outside granted handles.\par
+\textbf{Implementation.} OS boundary, read-only mounts, no host socket, quota.\par
+\textbf{Failure Modes.} OS isolation not implemented or tested.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} Design-only; test actual enforcement boundary before deployment.\par
+\textbf{Related.} CTRL-016, SEC-016; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-18.png}
+\caption{Confinement (DIA-018). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-019: Ephemeral Execution Environment}
+\textbf{Intent.} Untrusted code must run outside controller trust domain.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where confinement is a concern.\par
+\textbf{Problem.} OS isolation not implemented or tested.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Create per-task worker, destroy state and revoke credentials at exit.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-016: No worker access outside granted handles.\par
+\textbf{Implementation.} OS boundary, read-only mounts, no host socket, quota.\par
+\textbf{Failure Modes.} OS isolation not implemented or tested.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} Design-only; test actual enforcement boundary before deployment.\par
+\textbf{Related.} CTRL-016, SEC-016; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-24.png}
+\caption{Deployment (DIA-024). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-020: Bounded Execution}
+\textbf{Intent.} Limit execution per registered task.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where budget is a concern.\par
+\textbf{Problem.} Failed proposals can exhaust CPU; wall-clock limits absent.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Reserve budgets before side effects; use host CPU and time limits.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-013: Budget never negative.\par
+\textbf{Implementation.} Atomic counter before effect.\par
+\textbf{Failure Modes.} Failed proposals can exhaust CPU; wall-clock limits absent.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_budget\par
+\textbf{Related.} CTRL-013, SEC-013; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-21.png}
+\caption{Execution states (DIA-021). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-021: Secure MCP Gateway}
+\textbf{Intent.} Route external requests through destination policy.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where egress is a concern.\par
+\textbf{Problem.} No network tools in offline prototype.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Pin server identity and registry revision; validate tool schema changes.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-017: All actual egress goes through gateway.\par
+\textbf{Implementation.} Default-deny network namespace and allowlisted proxy.\par
+\textbf{Failure Modes.} No network tools in offline prototype.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} Design-only; test actual enforcement boundary before deployment.\par
+\textbf{Related.} CTRL-017, SEC-017; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-19.png}
+\caption{MCP trust boundary (DIA-019). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-022: Validated Transaction Executor}
+\textbf{Intent.} Validate state version and postcondition.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where transaction is a concern.\par
+\textbf{Problem.} Remote API conditional update may not exist.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Use a certified transition and resource version check.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-012: No lost update for local fixture.\par
+\textbf{Implementation.} Compare local version and check changed state under lock.\par
+\textbf{Failure Modes.} Remote API conditional update may not exist.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_concurrency\par
+\textbf{Related.} CTRL-012, SEC-012; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-14.png}
+\caption{Clark-Wilson transaction (DIA-014). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-023: Postcondition Verification}
+\textbf{Intent.} Validate state version and postcondition.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where transaction is a concern.\par
+\textbf{Problem.} Remote API conditional update may not exist.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Read actual state after mutation; classify mismatch as uncertain.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-012: No lost update for local fixture.\par
+\textbf{Implementation.} Compare local version and check changed state under lock.\par
+\textbf{Failure Modes.} Remote API conditional update may not exist.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_concurrency\par
+\textbf{Related.} CTRL-012, SEC-012; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-26.png}
+\caption{GHAS approval sequence (DIA-026). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-024: Tamper-Evident Journal}
+\textbf{Intent.} Correlate decision and completion without secret payloads.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where audit is a concern.\par
+\textbf{Problem.} In-memory log not durable; truncation without anchor undetected.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Correlate intent and outcome; anchor chain outside writer authority.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-014: Recorded hash chain verifies against trusted head.\par
+\textbf{Implementation.} Hash-linked event records and external checkpoint design.\par
+\textbf{Failure Modes.} In-memory log not durable; truncation without anchor undetected.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} test\_audit\par
+\textbf{Related.} CTRL-014, SEC-014; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-22.png}
+\caption{Audit correlation (DIA-022). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\subsection{PAT-025: Security Invariant Verification}
+\textbf{Intent.} Fail closed and reconcile uncertain effects.\par
+\textbf{Context.} Use at a protected effect or information-flow boundary where failure is a concern.\par
+\textbf{Problem.} Durable recovery not implemented.\par
+\textbf{Forces.} Security must hold despite arbitrary model proposals; balance isolation, latency, cost and operator burden.\par
+\textbf{Solution.} Specify transitions, explore bounded state and test implementation refinement.\par
+\textbf{Participants.} Trusted controller, relevant enforcement service, untrusted requester and protected resource.\par
+\textbf{Interface.} Accept typed request; return allow/deny plus bounded evidence. No privileged token returned to model.\par
+\textbf{Security Property.} INV-020: No automatic retry of unknown non-idempotent mutation.\par
+\textbf{Implementation.} Durable intent, idempotency key, outcome readback.\par
+\textbf{Failure Modes.} Durable recovery not implemented.\par
+\textbf{Trade Offs.} Extra state, checks or infrastructure must be operated and reviewed; never weaken default-deny on timeout.\par
+\textbf{Verification.} Design-only; test actual enforcement boundary before deployment.\par
+\textbf{Related.} CTRL-020, SEC-020; see DOC-04 and DOC-06.\par
+\textbf{Reference.} BISHOP ch. 14, 16–18, 19–25; original application to agent harnesses.\par
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-23.png}
+\caption{Assurance (DIA-023). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\section{Anti-patterns}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}
+\textbf{Anti-pattern} & \textbf{Failure} & \textbf{Replacement}\\ \hline
+\endfirsthead
+\textbf{Anti-pattern} & \textbf{Failure} & \textbf{Replacement}\\ \hline
+\endhead
+Model-controlled authorization & Prompt injection grants authority & PAT-001\\ \hline
+Unrestricted shell & Bypass all typed policy & PAT-018\\ \hline
+Shared privileged token & Confused deputy and cross-tenant access & PAT-004\\ \hline
+Global writable memory & Persistent poisoning & PAT-013\\ \hline
+Approval as text & Forgery and replay & PAT-007\\ \hline
+Unaudited retries & Duplicate effects & PAT-022/023\\ \hline
+\end{longtable}
+\section{Conclusion}
+Security rests on independently enforced policy, validated state transitions and evidence. Each claim is conditional on its threat model and trusted computing base; missing evidence is a gap, not a passed control.
+
+\section{References}
+[BISHOP] Matt Bishop, Computer Security: Art and Science, 2nd ed., Pearson, 2019. Ch. 1–11, 13–31; Appendices A, D, E, H; printed pages from supplied edition.
+
+[VB] Paul Clements et al., Documenting Software Architectures: Views and Beyond, 2nd ed., Addison-Wesley, 2010. Ch. 1–10; view packets and beyond views, pp. 337–350.
+
+[ISO] ISO/IEC/IEEE 42010:2022, Software, systems and enterprise — Architecture description. Clauses 4–8; architecture description requirements pp. 19–25; viewpoint/model kind pp. 27–28.
+
+[SS] J. H. Saltzer and M. D. Schroeder, The Protection of Information in Computer Systems, Proceedings of the IEEE 63(9), 1975. Design principles; classical reference; no live external verification.
+
+\end{document}

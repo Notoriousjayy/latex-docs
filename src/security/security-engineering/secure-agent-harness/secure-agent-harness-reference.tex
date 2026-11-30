@@ -1,0 +1,105 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,longtable,array,amsmath,amssymb,xcolor,hyperref,listings}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,showstringspaces=false}
+\begin{document}
+\begin{titlepage}\centering\vspace*{1.2in}\textcolor{blue!45!black}{\Large SECURITY ENGINEERING / TECHNICAL STUDY}\par\vspace{.5in}{\huge\bfseries Secure AI Agent Harness Reference Implementation: Python Architecture, Policy Enforcement, Capability Security, Sandboxed Execution, and Verification\par}\vspace{.5in}{\large DOC-06 | Draft reference edition\par}\vfill November 2026\par\end{titlepage}
+\begin{abstract}A reproducible offline Python teaching kernel and verification guide, not a production sandbox.\end{abstract}
+\tableofcontents\clearpage
+\listoffigures\clearpage
+\section{Terminology and scope}
+LLM: large language model; TCB: trusted computing base; PDP: policy decision point; PEP: policy enforcement point; MCP: Model Context Protocol; GHAS: GitHub Advanced Security; AD: architecture description. All six documents describe the same proposed architecture. Only the offline local kernel is implemented; infrastructure and remote integrations remain design obligations.
+
+\section{Reference implementation boundary}
+The bundled Python kernel is an executable local teaching example. It assumes trusted caller identity and trusted registration, ingestion, issuance and approval ports. Model code cannot be loaded into the trusted process in a real deployment. The example uses fixed typed actions, an opaque handle registry, a lock, policy and approval versions, conservative task labels, resource state and hash-linked in-memory events. No shell, network or real GHAS API is available. This is not a production sandbox, durable transaction system, or a complete reference monitor.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-04.png}
+\caption{Layered architecture (DIA-004). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-06.png}
+\caption{Reference monitor (DIA-006). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\section{Design and interfaces}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}}
+\textbf{Port or abstraction} & \textbf{Implementation / limits}\\ \hline
+\endfirsthead
+\textbf{Port or abstraction} & \textbf{Implementation / limits}\\ \hline
+\endhead
+Task identity & Immutable Task; caller authenticates externally.\\ \hline
+Action proposal & Immutable Action; fixed recognized operations, bounded value.\\ \hline
+Policy & Principal-to-rights map; epoch increases on replacement.\\ \hline
+Capability & Opaque server-side token; rights subset, task binding, expiry and ancestry.\\ \hline
+Approval & Separate administrative method; canonical digest, independent reviewer and single use.\\ \hline
+Context & Trusted ingest method; secrecy join, integrity meet; no endorsement or declassification.\\ \hline
+Execution & Local fixed fixture under reentrant lock; no external side effect.\\ \hline
+Audit & SHA-256 chain in memory; checkpoint optional for verifier, no durable external anchor.\\ \hline
+\end{longtable}
+Hexagonal architecture is the target design: domain types independent of adapters, application monitor orchestrates authorization, ports expose model/tool/audit interfaces, infrastructure implements isolation and storage. The teaching kernel intentionally co-locates them to make the trusted code inspectable. Production should split ports and enforce process identity at boundaries; dependency inversion alone cannot enforce privileges.
+
+\section{Lifecycle, denial and recovery}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-08.png}
+\caption{Tool invocation (DIA-008). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+Register task and budget through trusted intake. Ingest classified context. Receive typed proposal. Validate operation, resource and labels. Resolve current capability and policy rights; enforce tenant/session, clearance and budget. Validate expected version and approval. Under one lock, consume approval and budget, log decision, perform local mutation and verify result, log completion. Denials do not mutate the fixture; no production claim about crash consistency. For remote effects, record durable intent before dispatch, preserve idempotency key, verify outcome and avoid blind retries.
+
+\section{Code example and reproduction}
+Run from reference-implementation with Python 3.10 or newer: python -m unittest -v. The tests use synthetic data only. Ingress classification is a privileged port, never a model-provided fact. A restrictive read lowers task integrity; the prototype deliberately denies subsequent privileged writes until a production endorsement mechanism is designed.
+
+\lstinputlisting[language=Python,firstline=1,lastline=48]{reference-implementation/harness.py}
+The complete executable source is in reference-implementation/harness.py; tests in test\_harness.py. The following is the effect-gate implementation excerpt.
+
+\lstinputlisting[language=Python,firstline=108]{reference-implementation/harness.py}
+\section{Verification results}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.4\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}
+\textbf{Control} & \textbf{Local test or gap} & \textbf{Result}\\ \hline
+\endfirsthead
+\textbf{Control} & \textbf{Local test or gap} & \textbf{Result}\\ \hline
+\endhead
+CTRL-001 & test\_default\_deny & Pass (local fixture)\\ \hline
+CTRL-002 & test\_default\_deny & Pass (local fixture)\\ \hline
+CTRL-003 & test\_no\_amplification & Pass (local fixture)\\ \hline
+CTRL-004 & test\_revocation & Pass (local fixture)\\ \hline
+CTRL-005 & test\_expiry & Pass (local fixture)\\ \hline
+CTRL-006 & test\_cross\_tenant & Pass (local fixture)\\ \hline
+CTRL-007 & test\_egress\_labels & Pass (local fixture)\\ \hline
+CTRL-008 & test\_context\_taint & Pass (local fixture)\\ \hline
+CTRL-009 & test\_binding & Pass (local fixture)\\ \hline
+CTRL-010 & test\_replay & Pass (local fixture)\\ \hline
+CTRL-011 & test\_policy\_epoch & Pass (local fixture)\\ \hline
+CTRL-012 & test\_concurrency & Pass (local fixture)\\ \hline
+CTRL-013 & test\_budget & Pass (local fixture)\\ \hline
+CTRL-014 & test\_audit & Pass (local fixture)\\ \hline
+CTRL-015 & test\_schema & Pass (local fixture)\\ \hline
+CTRL-016 & Not implemented & Blocked / design only\\ \hline
+CTRL-017 & Not implemented & Blocked / design only\\ \hline
+CTRL-018 & Not implemented & Blocked / design only\\ \hline
+CTRL-019 & Not implemented & Blocked / design only\\ \hline
+CTRL-020 & Not implemented & Blocked / design only\\ \hline
+\end{longtable}
+Executed 20 unittest tests; all passed. Exhaustive combinations of two small label domains were checked by the standard library; Hypothesis was not installed, so this is not a Hypothesis property test. The bounded explorer executed separately (120 reachable states; approval-guard mutant counterexample). TLC not executed. No real OS isolation, network gateway, remote credential broker or API authentication was tested. Audit truncation, denial floods and process crash recovery remain production gaps.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-23.png}
+\caption{Assurance (DIA-023). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+\section{Deployment and operational acceptance}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth,height=.37\textheight,keepaspectratio]{diagrams/png/dia-24.png}
+\caption{Deployment (DIA-024). Rectangles denote components or states; arrows denote labeled relationships.}\end{figure}
+Use separate worker identity and OS namespace or microVM; mount minimal filesystem and deny external traffic except policy gateway. Use authenticated broker ports, durable journal and external checkpoint. Validate provider APIs, resource canonicalization, race semantics and retries. Establish independent review, patching, incident procedures and test environment before using any real secrets or enterprise accounts. Verify with targeted boundary tests and evaluate residual risks in DOC-05.
+
+\section{Conclusion}
+Security rests on independently enforced policy, validated state transitions and evidence. Each claim is conditional on its threat model and trusted computing base; missing evidence is a gap, not a passed control.
+
+\section{References}
+[BISHOP] Matt Bishop, Computer Security: Art and Science, 2nd ed., Pearson, 2019. Ch. 1–11, 13–31; Appendices A, D, E, H; printed pages from supplied edition.
+
+[VB] Paul Clements et al., Documenting Software Architectures: Views and Beyond, 2nd ed., Addison-Wesley, 2010. Ch. 1–10; view packets and beyond views, pp. 337–350.
+
+[ISO] ISO/IEC/IEEE 42010:2022, Software, systems and enterprise — Architecture description. Clauses 4–8; architecture description requirements pp. 19–25; viewpoint/model kind pp. 27–28.
+
+[SS] J. H. Saltzer and M. D. Schroeder, The Protection of Information in Computer Systems, Proceedings of the IEEE 63(9), 1975. Design principles; classical reference; no live external verification.
+
+\end{document}

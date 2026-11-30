@@ -2036,7 +2036,7 @@
 - [07 hands on labs](../src/programming/web/micro-frontends/07-hands-on-labs.tex) — web/micro frontends · **provisional**
 - [08 learning curriculum](../src/programming/web/micro-frontends/08-learning-curriculum.tex) — web/micro frontends · **provisional**
 
-## security (251)
+## security (257)
 
 - [Agent Harness Engineering for Application Security: Architecture, Design Patterns, Security Controls, and Enterprise Implementation](../src/security/application-security/agent-harness-engineering/agent-harness-engineering-for-application-security.tex) — application security/agent harness engineering · **reviewed**
 - [01 security foundations](../src/security/application-security/assessment/01-security-foundations.tex) — application security/assessment · **provisional**
@@ -2263,6 +2263,12 @@
 - [06 vulnerability assessment dfir](../src/security/security-engineering/06-vulnerability-assessment-dfir.tex) — security engineering · **provisional**
 - [07 hands on implementation handbook](../src/security/security-engineering/07-hands-on-implementation-handbook.tex) — security engineering · **provisional**
 - [08 training curriculum reference index](../src/security/security-engineering/08-training-curriculum-reference-index.tex) — security engineering · **provisional**
+- [Formal Security Models for AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-formal-security-models.tex) — secure AI agent harness engineering · **provisional**
+- [Threat Modeling and Security Assessment of AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-security-assessment.tex) — secure AI agent harness engineering · **provisional**
+- [Security Design Patterns for AI Agent Harnesses](../src/security/security-engineering/secure-agent-harness/agent-harness-security-patterns.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Architecture Description](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-ad.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Engineering](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-engineering.tex) — secure AI agent harness engineering · **provisional**
+- [Secure AI Agent Harness Reference Implementation](../src/security/security-engineering/secure-agent-harness/secure-agent-harness-reference.tex) — secure AI agent harness engineering · **provisional**
 - [organizing automating cis benchmarks strategy](../src/security/standards/cis/organizing-automating-cis-benchmarks-strategy.tex) — standards/cis · **provisional**
 - [01 isms foundations vocabulary](../src/security/standards/iso-27000/01-isms-foundations-vocabulary.tex) — standards/iso 27000 · **provisional**
 - [02 governance risk management](../src/security/standards/iso-27000/02-governance-risk-management.tex) — standards/iso 27000 · **provisional**
