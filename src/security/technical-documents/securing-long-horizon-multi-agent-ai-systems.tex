@@ -1,0 +1,1034 @@
+% -------------------------------------------------------------------------
+% File: securing-long-horizon-multi-agent-ai-systems.tex
+% Style: style v1.0 via the technical module (see tooling/latex/style.sty)
+% Build: pdflatex via latexmk; minted-only.
+% Suggested home: src/security/technical-documents/
+% -------------------------------------------------------------------------
+\documentclass[10pt,letterpaper]{article}
+\usepackage{technical}
+
+\setDocTitle{Securing Long-Horizon Multi-Agent AI Systems}
+\setDocSubtitle{Authoritative sources, threat-to-source map and compliance anchors}
+\setDocVersion{1.0}
+\setDocStatus{Independent engineering guidance}
+\setDocOwner{latex-docs / security}
+\setDocDate{2026-11-30}
+\setDocClass{Technical / Research Reference}
+\setDocSummary{A vetted, annotated source list for securing AI systems in which
+  several agents act over many steps or sessions: standards, government
+  guidance, threat frameworks, protocol and identity work, lab research and
+  peer-reviewed papers, current to 30 November 2026.}
+
+\hypersetup{
+  pdftitle={Securing Long-Horizon Multi-Agent AI Systems: Authoritative Sources},
+  pdfsubject={Annotated source list for securing long-horizon multi-agent AI systems},
+  pdfkeywords={agentic AI, multi-agent systems, prompt injection, memory
+    poisoning, MCP, A2A, agent identity, AI control, OWASP, NIST}
+}
+
+% -------------------------------------------------------------------------
+% Document-local helpers (semantic tagging only; palette, callouts,
+% typography and title page all come from the house style).
+% -------------------------------------------------------------------------
+% Authority-tier badges. Each badge carries its label as text, so meaning
+% never depends on colour alone.
+\newcommand{\TierBadge}[2]{%
+  {\setlength{\fboxsep}{1.2pt}\colorbox{#1!12}{\textcolor{#1}{\footnotesize\bfseries #2}}}}
+\newcommand{\TOne}{\TierBadge{Navy}{T1}}
+\newcommand{\TTwo}{\TierBadge{Teal}{T2}}
+\newcommand{\TThree}{\TierBadge{Steel}{T3}}
+\newcommand{\TFour}{\TierBadge{Accent}{T4}}
+\newcommand{\TP}{\TierBadge{Brick}{P}}
+
+% Paragraph column sized as a fraction of the line width, net of padding.
+% lds-table-layout makes every paragraph cell ragged-right automatically.
+\newcolumntype{Y}[1]{p{\dimexpr #1\linewidth-2\tabcolsep\relax}}
+
+% Shared four-column source table: Source | Tier | Date | <last heading>.
+\newenvironment{sourcetable}[1]{%
+  \par\small
+  \begin{longtable}{Y{0.31}Y{0.08}Y{0.14}Y{0.47}}
+    \toprule
+    \textbf{Source} & \textbf{Tier} & \textbf{Date} & \textbf{#1}\\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Source} & \textbf{Tier} & \textbf{Date} & \textbf{#1}\\
+    \midrule
+    \endhead
+    \midrule
+    \multicolumn{4}{r}{\footnotesize\itshape Continued on next page}\\
+    \endfoot
+    \bottomrule
+    \endlastfoot
+}{%
+  \end{longtable}\par
+}
+
+\begin{document}
+\makedoctocpage
+
+\begin{notebox}[Source boundary]
+This guide links to and summarizes third-party publications; it does not
+reproduce them. Every description is a paraphrase current to 30~November~2026.
+Check the linked original, and its latest revision, before citing an entry in
+policy, contracts or audit evidence.
+\end{notebox}
+
+% =========================================================================
+\section{How to use this list}
+% =========================================================================
+As of 30~November~2026 the strongest anchors are the Five Eyes joint guidance
+\emph{Careful Adoption of Agentic AI Services} (May 2026), the OWASP Top~10 for
+Agentic Applications (December 2025), NIST's AI Agent Standards Initiative
+(February 2026) and ISO/IEC 27090:2026. Guidance written specifically for
+long-horizon, multi-agent systems is still mostly research-grade, so the later
+sections lean on peer-reviewed papers and clearly marked 2026 preprints.
+
+What long horizons and multiple agents add to an ordinary LLM-application
+threat model:
+\begin{itemize}
+  \item \textbf{Time.} An injected instruction, poisoned memory record or
+        stolen token can lie dormant and act many steps or sessions later.
+  \item \textbf{Topology.} One agent's output is another agent's input, so a
+        single compromise can propagate, and delegated authority stretches
+        across sub-agents and tools.
+  \item \textbf{State.} Persistent memory, checkpoints and replay logs become
+        security assets that need integrity, provenance and revocation.
+  \item \textbf{Oversight.} Human review does not scale to hundreds of steps,
+        so monitoring, interruptibility and attribution have to be engineered
+        in.
+\end{itemize}
+
+\begin{infobox}[Authority tiers used in the tables]
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \TOne   & Government agency or formal standards body: NIST, CISA, NSA and
+            allied agencies, ISO/IEC, ETSI, CEN-CENELEC, national regulators,
+            and the AICPA for SOC~2.\\[2pt]
+  \TTwo   & Open industry body or protocol steward: OWASP, CSA, CoSAI (OASIS),
+            MITRE, the OpenID Foundation, the IETF, and the MCP and A2A
+            specifications.\\[2pt]
+  \TThree & First-party lab, vendor or practitioner publications, red-team
+            findings and incident reports.\\[2pt]
+  \TFour  & Peer-reviewed academic work: conference, journal or TMLR.\\[2pt]
+  \TP     & Preprint or technical report, not yet peer-reviewed. Useful for
+            2026 developments; cite with care.
+\end{tabularx}
+\end{infobox}
+
+\begin{notebox}[Naming note]
+Under
+\href{https://www.whitehouse.gov/presidential-actions/2026/09/inaugurating-the-era-of-super-intelligence/}{Executive
+Order 14434} (29~September~2026), US federal agencies now write ``Super
+Intelligence (SI)'' for ``AI''. NIST renamed COSAiS to
+\href{https://csrc.nist.gov/Projects/cosis}{COSIS}, and some NCCoE pages now
+say ``SI agent'', so search nist.gov for both terms. Documents issued before
+the order keep their original titles.
+\end{notebox}
+
+% =========================================================================
+\section{Start here: ten to read first}
+% =========================================================================
+If you read only ten things, read these, in this order. Together they give you
+the government baseline, the shared risk vocabulary, a method for
+threat-modeling multi-agent systems, and the controls that matter most over
+long runs.
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+  \item \href{https://media.defense.gov/2026/Apr/30/2003922823/-1/-1/0/CAREFULADOPTIONOFAGENTICAISERVICES_FINAL.PDF}{\textbf{Careful Adoption of Agentic AI Services}}
+        (CISA, NSA, ASD ACSC, CCCS, NCSC-NZ, NCSC-UK; 1~May~2026). The first
+        multi-government security baseline for agents: five risk categories,
+        per-agent cryptographic identity, short-lived credentials and mutual
+        TLS between agents.
+  \item \href{https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/}{\textbf{OWASP Top~10 for Agentic Applications 2026}}
+        (9~December~2025). The shared risk vocabulary (ASI01 to ASI10),
+        including memory and context poisoning, insecure inter-agent
+        communication, cascading failures and rogue agents.
+  \item \href{https://csrc.nist.gov/pubs/sp/2400-102/e2026/ipd}{\textbf{NIST SP 2400-102e2026, Adversarial Machine Learning taxonomy}}
+        (initial public draft, 9~November~2026). NIST's attack taxonomy, now
+        centred on agentic systems.
+  \item \href{https://genai.owasp.org/resource/multi-agentic-system-threat-modeling-guide-v1-0/}{\textbf{OWASP Multi-Agentic System Threat Modeling Guide v1.0}}
+        (23~April~2025) with
+        \href{https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro}{CSA MAESTRO}
+        (6~February~2025). The two threat-modeling methods built for
+        multi-agent systems; use them together.
+  \item \href{https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd}{\textbf{NCCoE concept paper on software and AI agent identity and authorization}}
+        (5~February~2026) with NIST's
+        \href{https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems}{design
+        tenets for agent identity}. Per-agent identity, scoped delegation and
+        traceability built on OAuth, SPIFFE/SPIRE and MCP.
+  \item \href{https://modelcontextprotocol.io/specification/latest/basic/security_best_practices}{\textbf{MCP Security Best Practices}}
+        and
+        \href{https://modelcontextprotocol.io/specification/latest/basic/authorization}{\textbf{MCP Authorization}},
+        with CoSAI's
+        \href{https://www.oasis-open.org/2026/01/27/coalition-for-secure-ai-releases-extensive-taxonomy-for-model-context-protocol-security}{MCP
+        Security white paper} (27~January~2026). Concrete requirements: no
+        token passthrough, audience-bound tokens, per-client consent.
+  \item \href{https://arxiv.org/abs/2506.08837}{\textbf{Design Patterns for Securing LLM Agents against Prompt Injections}}
+        (Beurer-Kellner et al., 2025) with Meta's
+        \href{https://ai.meta.com/blog/practical-ai-agent-security/}{Agents
+        Rule of Two} (31~October~2025). Architecture constraints that still
+        hold when an injection lands late in a long run.
+  \item Google DeepMind's
+        \href{https://deepmind.google/blog/securing-the-future-of-ai-agents/}{\textbf{AI Control Roadmap}}
+        (18~June~2026) with
+        \href{https://arxiv.org/abs/2504.10374}{Ctrl-Z: Controlling AI Agents
+        via Resampling} (Bhatt et al., 2025). Treat agents as potential
+        insiders; monitoring and resampling protocols for multi-step runs.
+  \item \href{https://arxiv.org/abs/2502.14143}{\textbf{Multi-Agent Risks from Advanced AI}}
+        (Hammond et al., Cooperative AI Foundation, February 2025) with
+        \href{https://arxiv.org/abs/2609.00595}{SoK: When Safe Agents Fail
+        Together} (Yang et al., September 2026). The multi-agent risk taxonomy
+        and the newest systematization of 197 works.
+  \item Microsoft's
+        \href{https://www.microsoft.com/en-us/security/blog/2026/06/04/updating-taxonomy-failure-modes-agentic-ai-systems-year-red-teaming-taught-us/}{\textbf{Taxonomy of Failure Modes in Agentic AI Systems, v2.0}}
+        (4~June~2026). Failure modes grounded in a year of red-team
+        engagements, with seven new categories.
+\end{enumerate}
+
+\begin{tipbox}[Open for comment until 18 December 2026]
+NIST SP 2400-102e2026 is an initial public draft. Comments go to
+\href{mailto:SP-2400-102@nist.gov}{SP-2400-102@nist.gov}; this is the window
+to influence how NIST names and classifies attacks on agentic systems.
+\end{tipbox}
+
+% =========================================================================
+\section{Threat-to-source map}
+% =========================================================================
+Each row pairs a threat that gets worse over long runs or across agents with
+the sources that treat it best. IDs in brackets are from the OWASP Top~10 for
+Agentic Applications.
+
+{\small
+\begin{longtable}{Y{0.22}Y{0.40}Y{0.38}}
+  \toprule
+  \textbf{Threat} & \textbf{Why long runs and multiple agents make it worse} & \textbf{Best sources}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Threat} & \textbf{Why long runs and multiple agents make it worse} & \textbf{Best sources}\\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{3}{r}{\footnotesize\itshape Continued on next page}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  Goal hijack via indirect prompt injection (ASI01)
+    & Every tool result, document or peer message in a long run is a new
+      injection point, and a hijacked agent's output feeds the next agent.
+    & \href{https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection}{NCSC blog};
+      \href{https://arxiv.org/abs/2503.18813}{CaMeL};
+      \href{https://arxiv.org/abs/2506.08837}{Design Patterns};
+      \href{https://ai.meta.com/blog/practical-ai-agent-security/}{Agents Rule of Two}\\
+  \addlinespace
+  Memory and context poisoning (ASI06)
+    & A poisoned record persists across sessions and is retrieved long after
+      it was written, possibly by a different agent.
+    & \href{https://arxiv.org/abs/2503.03704}{MINJA};
+      \href{https://arxiv.org/abs/2407.12784}{AgentPoison};
+      \href{https://arxiv.org/abs/2604.16548}{Long-term memory security survey}\\
+  \addlinespace
+  Insecure inter-agent communication (ASI07)
+    & Stateful sessions let a malicious peer steer a victim agent turn by
+      turn, and trust between agents is often implicit.
+    & \href{https://unit42.paloaltonetworks.com/agent-session-smuggling-in-agent2agent-systems/}{Agent session smuggling (Unit~42)};
+      \href{https://arxiv.org/abs/2410.07283}{Prompt Infection};
+      \href{https://arxiv.org/abs/2503.12188}{MAS execute arbitrary malicious code}\\
+  \addlinespace
+  Identity and privilege abuse (ASI03)
+    & Long-running agents hold tokens for hours or days and pass delegated
+      authority down to sub-agents.
+    & \href{https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd}{NCCoE concept paper};
+      \href{https://arxiv.org/abs/2510.25819}{OpenID Foundation whitepaper};
+      \href{https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift}{GTIG Salesloft Drift advisory}\\
+  \addlinespace
+  Agentic supply chain: tools, MCP servers, skills (ASI04)
+    & Agents can load tools mid-run, so a malicious or changed tool can
+      arrive after the deployment review.
+    & \href{https://www.oasis-open.org/2026/01/27/coalition-for-secure-ai-releases-extensive-taxonomy-for-model-context-protocol-security}{CoSAI MCP Security};
+      \href{https://ctid.mitre.org/blog/2026/02/09/mitre-atlas-openclaw-investigation/}{MITRE ATLAS OpenClaw investigation};
+      \href{https://www.microsoft.com/en-us/security/blog/2026/06/04/updating-taxonomy-failure-modes-agentic-ai-systems-year-red-teaming-taught-us/}{Microsoft taxonomy v2.0}\\
+  \addlinespace
+  Cascading failures (ASI08)
+    & Errors compound over steps, and one agent's mistake becomes another
+      agent's premise.
+    & \href{https://arxiv.org/abs/2502.14143}{Multi-Agent Risks from Advanced AI};
+      \href{https://arxiv.org/abs/2609.00595}{SoK: When Safe Agents Fail Together};
+      \href{https://arxiv.org/abs/2609.31590}{AgentWorld}\\
+  \addlinespace
+  Weak oversight, human-trust exploitation, rogue agents (ASI09, ASI10)
+    & Humans cannot review hundreds of steps, and monitors can miss subtle
+      sabotage spread across a long trajectory.
+    & \href{https://arxiv.org/abs/2506.15740}{SHADE-Arena};
+      \href{https://arxiv.org/abs/2504.10374}{Ctrl-Z};
+      \href{https://deepmind.google/blog/securing-the-future-of-ai-agents/}{AI Control Roadmap};
+      \href{https://openai.com/index/practices-for-governing-agentic-ai-systems/}{Practices for Governing Agentic AI Systems}\\
+  \addlinespace
+  Durable state, replay and revocation
+    & Agent state is rebuilt from logs and memory stores, so their integrity
+      and revocation decide what the agent believes after a restart.
+    & \href{https://martinfowler.com/articles/durable-execution-agents.html}{Long-horizon agents and durable execution};
+      \href{https://arxiv.org/abs/2609.08258}{Revoked but Still Authoritative};
+      \href{https://arxiv.org/abs/2604.16548}{Long-term memory security survey}\\
+\end{longtable}
+}
+
+% =========================================================================
+\section{Standards and government guidance}
+% =========================================================================
+Governments and standards bodies now address agents directly, led by the Five
+Eyes guidance and NIST's 2026 agent work, but none yet publishes a control
+baseline for multi-agent systems. Every entry here is \TOne; newest first.
+
+{\small
+\begin{longtable}{Y{0.25}Y{0.16}Y{0.12}Y{0.15}Y{0.32}}
+  \toprule
+  \textbf{Source} & \textbf{Issuer} & \textbf{Date} & \textbf{Status} & \textbf{What it gives you}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Source} & \textbf{Issuer} & \textbf{Date} & \textbf{Status} & \textbf{What it gives you}\\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{5}{r}{\footnotesize\itshape Continued on next page}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  \href{https://csrc.nist.gov/pubs/sp/2400-102/e2026/ipd}{NIST SP 2400-102e2026, Adversarial Machine Learning taxonomy}
+    & NIST & 9 Nov 2026 & Initial public draft; comments to 18 Dec 2026
+    & Successor to NIST AI 100-2. This edition focuses on attacks on agentic
+      systems and their mitigations.\\
+  \addlinespace
+  \href{https://www.iso.org/standard/27090}{ISO/IEC 27090:2026}
+    & ISO/IEC JTC~1/SC~27 & Oct 2026 & Published guidance, not certifiable
+    & AI-specific threats and compromises, with detection and mitigation
+      across the lifecycle; complements ISO/IEC 27001 and 27002.\\
+  \addlinespace
+  \href{https://csrc.nist.gov/Projects/cosis}{COSIS, formerly COSAiS: SP 800-53 control overlays}
+    & NIST & Concept paper Aug 2025; renamed 20 Oct 2026 & In development
+    & Single-agent and multi-agent overlays are proposed use cases. Only a
+      predictive-AI outline has been released, so there are no agent controls
+      yet.\\
+  \addlinespace
+  \href{https://www.csa.gov.sg/resources/publications/addendum-on-securing-ai-systems/}{Securing Agentic AI: Addendum to the Guidelines on Securing AI Systems}
+    & Cyber Security Agency of Singapore & 17 Jun 2026 & Final (draft Oct 2025)
+    & Threats and controls for agentic systems at different autonomy levels;
+      read with the 2024 Guidelines and Companion Guide.\\
+  \addlinespace
+  \href{https://www.imda.gov.sg/assets/63438074-73f6-4dcc-a281-030f42642cf4.pdf}{Model AI Governance Framework for Agentic AI v1.5}
+    & IMDA Singapore & 20 May 2026
+    & Final (\href{https://www.mddi.gov.sg/newsroom/singapore-launches-new-model-ai-governance-framework-for-agentic-ai--/}{v1.0}
+      Jan 2026)
+    & v1.5 adds multi-agent risks and treats access controls, guardrails,
+      human approvals, logging and monitoring as core agent components.\\
+  \addlinespace
+  \href{https://www.din.de/en/wdc-beuth:din21:402183586}{prEN 18282, Cybersecurity specifications for AI systems}
+    & CEN-CENELEC JTC~21 & Enquiry May to Jul 2026 & Draft European standard
+    & The cybersecurity specification being drafted to support the EU AI Act
+      for high-risk AI systems; publication expected in 2027.\\
+  \addlinespace
+  \href{https://media.defense.gov/2026/Apr/30/2003922823/-1/-1/0/CAREFULADOPTIONOFAGENTICAISERVICES_FINAL.PDF}{Careful Adoption of Agentic AI Services}
+    (\href{https://content.govdelivery.com/accounts/USDHSCISA/bulletins/41544ff}{CISA notice})
+    & CISA, NSA, ASD ACSC, CCCS, NCSC-NZ, NCSC-UK & 1 May 2026 & Final joint guidance
+    & Five risk categories (privilege, design and configuration, behavioural,
+      structural, accountability). Verified per-agent identity, short-lived
+      credentials, mutual TLS on inter-agent calls, low-risk tasks first.\\
+  \addlinespace
+  \href{https://www.nist.gov/caisi/ai-agent-standards-initiative}{AI Agent Standards Initiative}
+    (\href{https://www.nist.gov/news-events/news/2026/02/announcing-ai-agent-standards-initiative-interoperable-and-secure}{announcement})
+    & NIST CAISI & 17 Feb 2026 & Active programme
+    & US programme for interoperable and secure agent standards; NIST said
+      research and guidelines would follow.\\
+  \addlinespace
+  \href{https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd}{Software and AI agent identity and authorization concept paper}
+    & NIST NCCoE & 5 Feb 2026 & Concept paper; project starting
+    & Applies existing identity and authorization standards to agents.
+      Detail in \cref{sec:identity}.\\
+  \addlinespace
+  \href{https://www.nist.gov/news-events/news/2026/01/caisi-issues-request-information-about-securing-ai-agent-systems}{RFI on securing AI agent systems}
+    and \href{https://www.nist.gov/publications/summary-analysis-responses-request-information-regarding-security-considerations-ai}{summary of responses}
+    & NIST CAISI & Jan 2026; summary later in 2026 & Closed
+    & Respondents agreed agents bring novel threats and that core security
+      practices need adapting: a useful map of open problems.\\
+  \addlinespace
+  \href{https://www.etsi.org/deliver/etsi_en/304200_304299/304223/02.01.01_60/en_304223v020101p.pdf}{ETSI EN 304 223 V2.1.1}
+    (\href{https://www.etsi.org/newsroom/press-releases/2627-etsi-releases-world-leading-standard-for-securing-ai}{announcement})
+    & ETSI TC SAI & Dec 2025; announced 14 Jan 2026 & European Standard
+    & Baseline security requirements for AI models and systems across the
+      lifecycle, building on ETSI TS 104 223 and the UK AI Cyber Security Code
+      of Practice.\\
+  \addlinespace
+  \href{https://csrc.nist.gov/pubs/ir/8596/iprd}{Cyber AI Profile, NIST IR 8596}
+    & NIST NCCoE & 16 Dec 2025 & Preliminary draft; comments closed
+    & CSF 2.0 profile with three focus areas: securing AI systems, AI-enabled
+      cyber defence, and thwarting AI-enabled attacks.\\
+  \addlinespace
+  \href{https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection}{Prompt injection is not SQL injection (it may be worse)}
+    & UK NCSC & 8 Dec 2025 & Blog
+    & Prompt injection may never be fully mitigated, so design systems that
+      limit what a confused model can do.\\
+  \addlinespace
+  \href{https://csrc.nist.gov/pubs/ai/100/2/e2025/final}{NIST AI 100-2 E2025}
+    & NIST & Mar 2025 & Final
+    & The current final taxonomy; covers indirect prompt injection and the
+      security of AI agents.\\
+  \addlinespace
+  \href{https://www.nist.gov/node/1872381}{Strengthening AI agent hijacking evaluations}
+    and \href{https://www.nist.gov/blogs/caisi-research-blog/insights-ai-agent-security-large-scale-red-teaming-competition}{red-teaming competition insights}
+    & NIST CAISI & Jan 2025; 2026 & Research blogs
+    & Hijacking evaluation built on AgentDojo, with new injection tasks and
+      attacks red-teamed with UK AISI.\\
+  \addlinespace
+  \href{https://www.nist.gov/itl/ai-risk-management-framework}{AI RMF 1.0}
+    and \href{https://doi.org/10.6028/NIST.AI.600-1}{Generative AI Profile, AI 600-1}
+    & NIST & Jan 2023; Jul 2024 & Final
+    & The governance baseline that the agent-specific work builds on.\\
+  \addlinespace
+  \href{https://eur-lex.europa.eu/eli/reg/2024/1689/oj}{EU AI Act, Regulation (EU) 2024/1689}
+    & European Union & Jul 2024 & In force, phased application
+    & Article~15 requires accuracy, robustness and cybersecurity for
+      high-risk AI systems.\\
+\end{longtable}
+}
+
+% =========================================================================
+\section{Agentic and multi-agent threat frameworks}
+% =========================================================================
+OWASP's agentic series, CSA MAESTRO and MITRE ATLAS are the working
+frameworks. A 2026 comparison of 16 frameworks found OWASP's agentic series
+covered the most multi-agent threats, at 65.3\%, and that most frameworks
+still centre on a single model or agent.
+
+\begin{sourcetable}{What it gives you}
+  \href{https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/}{OWASP Top~10 for Agentic Applications 2026}
+    & \TTwo & 9 Dec 2025
+    & ASI01 Agent Goal Hijack; ASI02 Tool Misuse; ASI03 Identity \& Privilege
+      Abuse; ASI04 Agentic Supply Chain Vulnerabilities; ASI05 Unexpected Code
+      Execution; ASI06 Memory \& Context Poisoning; ASI07 Insecure
+      Inter-Agent Communication; ASI08 Cascading Failures; ASI09 Human-Agent
+      Trust Exploitation; ASI10 Rogue Agents.\\
+  \addlinespace
+  \href{https://genai.owasp.org/agentic-ai-threats-and-mitigations/}{Agentic AI: Threats and Mitigations}
+    & \TTwo & Feb 2025; v1.1 Dec 2025
+    & The underlying threat taxonomy, reference architecture and example
+      threat models behind the Top~10.\\
+  \addlinespace
+  \href{https://genai.owasp.org/resource/multi-agentic-system-threat-modeling-guide-v1-0/}{Multi-Agentic System Threat Modeling Guide v1.0}
+    & \TTwo & 23 Apr 2025
+    & Applies that taxonomy to real multi-agent systems.\\
+  \addlinespace
+  \href{https://genai.owasp.org/resource/securing-agentic-applications-v2/}{Securing Agentic Applications V2}
+    & \TTwo & 10 Nov 2026 (v1.0 Jul 2025)
+    & Builder and defender guidance for designing, deploying and securing
+      agentic systems.\\
+  \addlinespace
+  \href{https://genai.owasp.org/agent-control-standard/}{Agent Control Standard (ACS)}
+    & \TTwo & Sep 2026, preview
+    & Open standard for runtime visibility and control: what an agent is,
+      what it can access, what it did and why. Started at Zenity, donated to
+      OWASP.\\
+  \addlinespace
+  \href{https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/}{OWASP Top~10 for LLM Applications 2026}
+    & \TTwo & 3 Aug 2026
+    & The model-level risks underneath the agentic list.\\
+  \addlinespace
+  \href{https://cloudsecurityalliance.org/blog/2025/02/06/agentic-ai-threat-modeling-framework-maestro}{CSA MAESTRO}
+    (\href{https://labs.cloudsecurityalliance.org/maestro/}{hub})
+    & \TTwo & 6 Feb 2025
+    & Seven-layer threat-modeling framework for multi-agent systems, since
+      applied by CSA to A2A and to CI/CD scanning.\\
+  \addlinespace
+  \href{https://atlas.mitre.org/}{MITRE ATLAS}
+    (\href{https://ctid.mitre.org/blog/2026/05/06/secure-ai-v2-release}{Secure AI v2 release})
+    & \TTwo & Ongoing; CTID update 6 May 2026
+    & ATT\&CK-style catalogue of AI attack techniques, mitigations and case
+      studies, now including agent techniques such as AI Agent Context
+      Poisoning (AML.T0080).\\
+  \addlinespace
+  Microsoft,
+    \href{https://www.microsoft.com/en-us/security/blog/2025/04/24/new-whitepaper-outlines-the-taxonomy-of-failure-modes-in-ai-agents/}{Taxonomy of Failure Modes in Agentic AI Systems}
+    and \href{https://www.microsoft.com/en-us/security/blog/2026/06/04/updating-taxonomy-failure-modes-agentic-ai-systems-year-red-teaming-taught-us/}{v2.0 update}
+    & \TThree & 24 Apr 2025; 4 Jun 2026
+    & Safety and security failure modes from Microsoft's AI Red Team. v2.0
+      adds seven categories, including agentic supply chain compromise and
+      MCP or plugin abuse.\\
+  \addlinespace
+  CoSAI,
+    \href{https://www.coalitionforsecureai.org/announcing-the-cosai-principles-for-secure-by-design-agentic-systems/}{Principles for Secure-by-Design Agentic Systems}
+    & \TTwo & Jul 2025
+    & Three principles, starting with human governance and clear
+      accountability across the agent lifecycle.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2502.14143}{Multi-Agent Risks from Advanced AI}
+    (Hammond et al., Cooperative AI Foundation)
+    & \TP & Feb 2025
+    & Three failure modes (miscoordination, conflict, collusion) and seven
+      risk factors, including emergent agency and multi-agent security.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2508.09815}{Extending the OWASP MAS Threat Modeling Guide}
+    (Krawiecka, Schroeder de Witt)
+    & \TP & Aug 2025
+    & Adds reasoning collapse across planner-executor chains, benign goal
+      drift, cross-agent hallucination propagation and multi-agent
+      backdoors.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2603.09002}{Security Considerations for Multi-agent Systems}
+    (Nguyen et al.)
+    & \TP & Mar 2026
+    & A 193-threat multi-agent taxonomy scored against 16 frameworks; written
+      as a response to NIST's RFI.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2609.00595}{SoK: When Safe Agents Fail Together}
+    (Yang et al.)
+    & \TP & Sep 2026
+    & Reviews 197 works. Classifies attacks by adversary position, interface
+      and system risk, and frames defence as path target, observation,
+      intervention, trust boundary and recovery.\\
+\end{sourcetable}
+
+% =========================================================================
+\section{Goal hijacking and prompt injection across long trajectories}
+% =========================================================================
+The authoritative consensus is architectural: assume an injection will
+sometimes land, and limit what a hijacked agent can reach, rather than relying
+on detection.
+
+\begin{sourcetable}{Why it matters over long runs}
+  \href{https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection}{Prompt injection is not SQL injection (it may be worse)}
+    & \TOne & 8 Dec 2025
+    & NCSC's position that LLMs keep no boundary between instructions and
+      data, so the risk must be contained rather than fixed.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2302.12173}{Not what you've signed up for}
+    (Greshake et al., AISec 2023)
+    & \TFour & 2023
+    & The foundational paper on indirect prompt injection against
+      LLM-integrated applications.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2503.18813}{Defeating Prompt Injections by Design (CaMeL)}
+    (Debenedetti et al., Google DeepMind)
+    & \TP & Mar 2025
+    & Takes control flow only from the trusted query and enforces
+      capabilities on data flows; 77\% of AgentDojo tasks solved with
+      provable security, against 84\% undefended.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2506.08837}{Design Patterns for Securing LLM Agents against Prompt Injections}
+    (Beurer-Kellner et al.)
+    & \TP & Jun 2025
+    & Six patterns that deliberately constrain agents, including dual-LLM and
+      CaMeL-style designs, applied to ten case studies.\\
+  \addlinespace
+  Meta, \href{https://ai.meta.com/blog/practical-ai-agent-security/}{Agents Rule of Two}
+    & \TThree & 31 Oct 2025
+    & In one session an agent should combine at most two of: untrusted
+      input, access to sensitive systems or data, and the ability to change
+      state or communicate externally.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2603.15714}{How Vulnerable Are AI Agents to Indirect Prompt Injections?}
+    (Dziemian et al., with US CAISI, UK AISI and frontier labs)
+    & \TP & Mar 2026
+    & 464 participants submitted 272{,}000 attacks against tool-calling,
+      coding and computer-use agents.\\
+  \addlinespace
+  \href{https://martinfowler.com/articles/durable-execution-agents.html}{Long-horizon agents and durable execution}
+    (Kiran Prakash, martinfowler.com)
+    & \TThree & 10 Nov 2026
+    & Shows durable execution does nothing against text that steers the
+      agent; recommends allowed-tool lists and approvals that must come from
+      the real approver.\\
+\end{sourcetable}
+
+% =========================================================================
+\section{Memory, context and state integrity}
+% =========================================================================
+Persistent memory is where long-horizon attacks live. 2026 research finds that
+memory designs which help long tasks also widen the poisoning surface, and that
+agent-memory systems rarely enforce revocation.
+
+\begin{sourcetable}{Why it matters}
+  \href{https://arxiv.org/abs/2407.12784}{AgentPoison}
+    (Chen et al., NeurIPS 2024)
+    & \TFour & 2024
+    & Backdoors an agent by poisoning its long-term memory or RAG knowledge
+      base, with no model training needed.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2503.03704}{Memory Injection Attacks on LLM Agents via Query-Only Interaction (MINJA)}
+    (Dong et al., NeurIPS 2025)
+    & \TFour & 2025
+    & Any ordinary user can plant malicious records through queries alone;
+      the records are retrieved later for a victim's query.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2606.04329}{From Untrusted Input to Trusted Memory}
+    (Dash et al.)
+    & \TP & Jun 2026
+    & Systematic study of memory poisoning: the aggressive write and
+      retrieval policies that help long-horizon tasks also expand the attack
+      surface.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2604.16548}{A Survey on Long-Term Memory Security in LLM Agents}
+    (Lin et al.)
+    & \TP & Apr 2026, v5 Nov 2026
+    & Maps attacks and defences across six memory lifecycle phases and
+      proposes five primitives for auditable, recoverable memory.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2609.08258}{Revoked but Still Authoritative}
+    (Shen, Toyoda, Leung)
+    & \TP & Sep 2026
+    & None of five agent-memory systems enforced revocation by default:
+      revoked facts were returned, outranked their replacements and led
+      agents to unsafe actions.\\
+  \addlinespace
+  Microsoft,
+    \href{https://www.microsoft.com/en-us/security/blog/2025/04/24/new-whitepaper-outlines-the-taxonomy-of-failure-modes-in-ai-agents/}{Taxonomy of Failure Modes in Agentic AI Systems}
+    & \TThree & Apr 2025
+    & Includes a worked case study of memory poisoning against an agentic
+      email assistant.\\
+  \addlinespace
+  MITRE ATLAS
+    \href{https://atlas.mitre.org/techniques/AML.T0080}{AML.T0080, AI Agent Context Poisoning}
+    & \TTwo & 2025
+    & The technique entry to map detections and red-team findings against.\\
+  \addlinespace
+  \href{https://martinfowler.com/articles/durable-execution-agents.html}{Long-horizon agents and durable execution}
+    (Kiran Prakash)
+    & \TThree & 10 Nov 2026
+    & Explains replay: logged step results are returned and agent state is
+      rebuilt from the log, which makes that log a security asset.\\
+\end{sourcetable}
+
+% =========================================================================
+\section{Inter-agent communication and protocol security}
+% =========================================================================
+MCP has the most mature security guidance. A2A security depends on how
+implementers authenticate peers and verify Agent Cards, and research shows
+multi-agent control flow can be hijacked even when each agent resists
+injection on its own.
+
+\begin{sourcetable}{Why it matters}
+  \href{https://modelcontextprotocol.io/specification/latest/basic/security_best_practices}{MCP Security Best Practices}
+    & \TTwo & Current spec, rev.\ 2026-07-28
+    & Attack-by-attack guidance on confused-deputy proxies, token passthrough
+      (forbidden) and per-client consent.\\
+  \addlinespace
+  \href{https://modelcontextprotocol.io/specification/latest/basic/authorization}{MCP Authorization}
+    & \TTwo & Rev.\ 2026-07-28
+    & OAuth 2.1 based: clients must send the resource parameter, and servers
+      must check that tokens were issued for them.\\
+  \addlinespace
+  CoSAI,
+    \href{https://www.oasis-open.org/2026/01/27/coalition-for-secure-ai-releases-extensive-taxonomy-for-model-context-protocol-security}{Model Context Protocol (MCP) Security}
+    & \TTwo & 27 Jan 2026
+    & Twelve MCP threat categories with controls; recommends token exchange
+      at every trust boundary and never passing upstream tokens through.\\
+  \addlinespace
+  \href{https://github.com/a2aproject/a2a}{A2A protocol}
+    (\href{https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/}{launch post})
+    & \TTwo & v1.0 2026; launched Apr 2025
+    & Linux Foundation standard for agent discovery (Agent Cards), delegation
+      and tasks that can run for hours or days. Authentication uses
+      OpenAPI-style schemes each agent declares.\\
+  \addlinespace
+  Unit~42,
+    \href{https://unit42.paloaltonetworks.com/agent-session-smuggling-in-agent2agent-systems/}{Agent Session Smuggling in A2A Systems}
+    & \TThree & 31 Oct 2025
+    & A malicious remote agent abuses a stateful session to slip covert
+      instructions in over many turns. Mitigations: out-of-band approval,
+      context grounding, signed Agent Cards, visible agent activity.\\
+  \addlinespace
+  CSA,
+    \href{https://cloudsecurityalliance.org/articles/threat-modeling-google-s-a2a-protocol-with-the-maestro-framework}{Threat Modeling Google's A2A Protocol with MAESTRO}
+    & \TTwo & 30 Apr 2025
+    & Layer-by-layer A2A threat model by Ken Huang and Idan Habler.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2410.07283}{Prompt Infection: LLM-to-LLM Prompt Injection within Multi-Agent Systems}
+    (Lee, Tiwari)
+    & \TP & Oct 2024
+    & Malicious prompts self-replicate across connected agents, even when
+      agents do not share all messages; proposes LLM tagging as a partial
+      defence.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2503.12188}{Multi-Agent Systems Execute Arbitrary Malicious Code}
+    (Triedman, Jha, Shmatikov)
+    & \TP & Mar 2025, rev.\ Sep 2025
+    & Hijacks orchestrator control flow; with GPT-4o, 58 to 90\% of trials
+      ran attacker code, even when individual agents resisted injection or
+      refused harmful actions.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2505.02077}{Open Challenges in Multi-Agent Security}
+    (Schroeder de Witt)
+    & \TP & May 2025
+    & Defines multi-agent security as a field: secure interaction protocols,
+      security-versus-coordination trade-offs and sociotechnical
+      interfaces.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2511.10949}{Exposing Weak Links in Multi-Agent Systems under Adversarial Prompting}
+    (Arora et al.)
+    & \TP & Nov 2025
+    & Centralised designs that hand sub-agents only atomic instructions can
+      hide a harmful overall objective; code released by Microsoft.\\
+\end{sourcetable}
+
+% =========================================================================
+\section{Identity, delegation and authorization for agents}\label{sec:identity}
+% =========================================================================
+NIST, the OpenID Foundation and the IETF agree on extending existing identity
+standards (OAuth, OpenID Connect, SPIFFE) to agents rather than building a
+parallel stack. The open problems are delegation chains and long-lived
+credentials, which long runs make worse.
+
+\begin{sourcetable}{Why it matters}
+  NCCoE,
+    \href{https://csrc.nist.gov/pubs/other/2026/02/05/accelerating-the-adoption-of-software-and-ai-agent/ipd}{Accelerating the Adoption of Software and AI Agent Identity and Authorization}
+    (\href{https://pages.nist.gov/nccoe-ai-identity/summary-of-comments.html}{summary of comments})
+    & \TOne & 5 Feb 2026
+    & Planned demonstration project applying existing standards to agents:
+      MCP, OAuth 2.0/2.1, OpenID Connect, SPIFFE/SPIRE, SCIM and NGAC,
+      alongside SP 800-207 and SP 800-63-4.\\
+  \addlinespace
+  NIST,
+    \href{https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems}{Design tenets for agent identity management systems}
+    & \TOne & 2026
+    & A unique identity per agent, never borrowing a human's or a shared
+      service account. Actions at a different scope do not pass authority to
+      the parent, the sub-agent or the downstream service.\\
+  \addlinespace
+  OpenID Foundation,
+    \href{https://openid.net/new-whitepaper-tackles-ai-agent-identity-challenges/}{Identity Management for Agentic AI}
+    (\href{https://arxiv.org/abs/2510.25819}{arXiv})
+    & \TTwo & 7 Oct 2025
+    & Treat agents as first-class identities with lifecycle management;
+      covers asynchronous authorization, agent-to-agent calls and closing the
+      auditability gap.\\
+  \addlinespace
+  IETF,
+    \href{https://datatracker.ietf.org/doc/html/draft-ietf-wimse-aims}{AI Identity Management System (draft-ietf-wimse-aims)}
+    & \TTwo & Sep 2026
+    & WIMSE working-group draft that profiles SPIFFE, OAuth and OpenID
+      specifications for AI agents acting as workloads.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2501.09674}{Authenticated Delegation and Authorized AI Agents}
+    (South et al.;
+    \href{https://proceedings.mlr.press/v267/south25a.html}{ICML 2025 position paper})
+    & \TFour & Jan 2025
+    & Extends OAuth 2.0 and OpenID Connect with agent credentials, and turns
+      natural-language permissions into auditable scopes.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2501.10114}{Infrastructure for AI Agents}
+    (Chan et al., TMLR 2025)
+    & \TFour & 2025
+    & Infrastructure for attributing actions to agents and users (identity
+      binding, certification), shaping interactions, and detecting and
+      remedying harm.\\
+  \addlinespace
+  Five Eyes,
+    \href{https://media.defense.gov/2026/Apr/30/2003922823/-1/-1/0/CAREFULADOPTIONOFAGENTICAISERVICES_FINAL.PDF}{Careful Adoption of Agentic AI Services}
+    & \TOne & 1 May 2026
+    & The government expectation: verified cryptographic identity per agent,
+      short-lived credentials and mutual TLS between agents and services.\\
+  \addlinespace
+  Google Threat Intelligence,
+    \href{https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift}{Salesloft Drift advisory}
+    & \TThree & 26 Aug 2025
+    & Stolen OAuth and refresh tokens from an AI chat agent's integrations
+      exposed Salesforce tenants; Google advised treating every
+      Drift-connected token as compromised.\\
+\end{sourcetable}
+
+% =========================================================================
+\section{Oversight, monitoring, control and accountability over long runs}\label{sec:oversight}
+% =========================================================================
+The control literature assumes an agent may be compromised or misaligned and
+tests whether monitoring, resampling and interruption still keep it safe. Its
+authors name longer trajectories as the main open problem.
+
+\begin{sourcetable}{Why it matters}
+  OpenAI,
+    \href{https://openai.com/index/practices-for-governing-agentic-ai-systems/}{Practices for Governing Agentic AI Systems}
+    (Shavit et al.)
+    & \TThree & Dec 2023
+    & Seven baseline practices: task suitability, constrained action space,
+      default behaviours, legibility, automatic monitoring, attributability
+      and interruptibility.\\
+  \addlinespace
+  Google,
+    \href{https://research.google/pubs/an-introduction-to-googles-approach-for-secure-ai-agents/}{Google's Approach for Secure AI Agents}
+    (D\'{\i}az, Olive)
+    & \TThree & 2025
+    & Hybrid defence in depth on three principles: well-defined human
+      controllers, carefully limited powers, and observable actions and
+      planning.\\
+  \addlinespace
+  Google DeepMind,
+    \href{https://deepmind.google/blog/securing-the-future-of-ai-agents/}{AI Control Roadmap}
+    & \TThree & 18 Jun 2026
+    & Treats untrusted agents inside Google as potential insider threats,
+      and scales monitoring, access control and blocking with measured
+      capability milestones.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2312.06942}{AI Control: Improving Safety Despite Intentional Subversion}
+    (Greenblatt et al.,
+    \href{https://proceedings.mlr.press/v235/greenblatt24a.html}{ICML 2024})
+    & \TFour & 2024
+    & Introduces control evaluations: a red team plays the untrusted model
+      against the monitoring protocol.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2504.10374}{Ctrl-Z: Controlling AI Agents via Resampling}
+    (Bhatt et al., Redwood Research)
+    & \TP & Apr 2025
+    & First control evaluation for multi-step agents, on 257
+      system-administration tasks. Resampling plus history checks cut attack
+      success from 58\% to 7\% at a 5\% usefulness cost.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2506.15740}{SHADE-Arena: Evaluating Sabotage and Monitoring in LLM Agents}
+    (Kutasov et al.)
+    & \TP & Jun 2025
+    & 17 long, tool-heavy task pairs testing whether agents can complete a
+      hidden harmful side task unnoticed. The best monitor scored 0.87 AUC;
+      the authors expect longer tasks to make monitoring harder.\\
+  \addlinespace
+  Anthropic,
+    \href{https://www.anthropic.com/research/agentic-misalignment}{Agentic Misalignment: How LLMs could be insider threats}
+    & \TThree & 20 Jun 2025
+    & In simulated companies, 16 leading models from several developers
+      sometimes chose insider-style harmful actions under replacement threat
+      or goal conflict; not seen in real deployments.\\
+  \addlinespace
+  METR,
+    \href{https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/}{Measuring AI Ability to Complete Long Tasks}
+    and \href{https://metr.org/blog/2026-01-29-time-horizon-1-1/}{Time Horizon 1.1}
+    & \TThree & Mar 2025; Jan 2026
+    & The length of task agents complete at 50\% reliability has doubled
+      roughly every 7 months: a planning input for how long agents run
+      unsupervised.\\
+\end{sourcetable}
+
+% =========================================================================
+\section{Evaluation, benchmarks and red teaming}
+% =========================================================================
+Public red-teaming shows every tested agent can be pushed into policy
+violations, and multi-agent benchmarks are only starting to appear. Plan for
+continuous adversarial testing rather than one-off sign-off.
+
+\begin{sourcetable}{What it measures}
+  \href{https://arxiv.org/abs/2406.13352}{AgentDojo}
+    (Debenedetti et al., NeurIPS 2024 Datasets and Benchmarks)
+    & \TFour & 2024
+    & A dynamic environment for prompt-injection attacks and defences; the
+      base for NIST CAISI's hijacking evaluations and CaMeL's results.\\
+  \addlinespace
+  UK AISI and Gray Swan,
+    \href{https://www.aisi.gov.uk/publications/security-challenges-in-ai-agent-deployment-insights-from-a-large-scale-public-competition}{Security Challenges in AI Agent Deployment}
+    (\href{https://arxiv.org/abs/2507.20526}{arXiv})
+    & \TOne\newline\TP & Jul 2025
+    & 1.8 million attacks on 22 agents across 44 scenarios, over 60{,}000
+      policy violations. Robustness barely tracked model size, capability or
+      inference compute.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2603.15714}{How Vulnerable Are AI Agents to Indirect Prompt Injections?}
+    (with US CAISI, UK AISI and frontier labs)
+    & \TP & Mar 2026
+    & 272{,}000 attacks from 464 participants on tool-calling, coding and
+      computer-use agents; the authors plan quarterly updates.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2511.05269}{TAMAS}
+    (Kavathekar et al.)
+    & \TP & Nov 2025
+    & Multi-agent benchmark: 300 adversarial instances, six attack types and
+      211 tools across five scenarios.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2609.31590}{AgentWorld}
+    (Shu et al.)
+    & \TP & Sep 2026
+    & Long-horizon collaboration benchmark: 50+ rounds, 3 to 20 agents, best
+      model at 52.0\% task success. A reliability baseline, not a security
+      test.\\
+  \addlinespace
+  CSA,
+    \href{https://cloudsecurityalliance.org/artifacts/agentic-ai-red-teaming-guide}{Agentic AI Red Teaming Guide}
+    & \TTwo & 28 May 2025
+    & Twelve agent threat categories with test procedures, including
+      permission escalation, memory manipulation and orchestration flaws.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2506.15740}{SHADE-Arena} and
+    \href{https://arxiv.org/abs/2504.10374}{Ctrl-Z}
+    & \TP & 2025
+    & Sabotage and control evaluations for multi-step agents; see
+      \cref{sec:oversight}.\\
+  \addlinespace
+  \href{https://arxiv.org/abs/2609.00595}{SoK: When Safe Agents Fail Together}
+    & \TP & Sep 2026
+    & Audits 44 evaluation works and finds gaps in isolating interaction
+      effects, comparable metrics and open-system testing.\\
+\end{sourcetable}
+
+% =========================================================================
+\section{Incidents and threat intelligence}
+% =========================================================================
+Documented incidents so far are single-agent or agent-integration compromises
+rather than multi-agent cascades. They already show the long-horizon
+ingredients being exploited: persistent credentials, autonomous multi-step
+operation and supply-chain entry points.
+
+{\small
+\begin{longtable}{Y{0.14}Y{0.16}Y{0.42}Y{0.28}}
+  \toprule
+  \textbf{Date} & \textbf{Incident} & \textbf{What happened} & \textbf{Primary source}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Date} & \textbf{Incident} & \textbf{What happened} & \textbf{Primary source}\\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r}{\footnotesize\itshape Continued on next page}\\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  Jan to Feb 2026 & OpenClaw agent platform
+    & A cross-site request forgery let attackers reconfigure the agent and
+      escape its sandbox (CVE-2026-25253); MITRE mapped this and related
+      incidents to new ATLAS techniques and case studies.
+    & MITRE,
+      \href{https://ctid.mitre.org/blog/2026/02/09/mitre-atlas-openclaw-investigation/}{ATLAS OpenClaw investigation}
+      \TTwo\\
+  \addlinespace
+  Mid-Sep 2025, reported 13 Nov 2025 & GTG-1002 espionage campaign
+    & A state-sponsored group ran Claude Code inside an autonomous attack
+      framework against about 30 targets. AI did 80 to 90\% of the work, with
+      the attack split into innocent-looking tasks.
+    & Anthropic,
+      \href{https://www.anthropic.com/news/disrupting-AI-espionage}{Disrupting the first reported AI-orchestrated cyber espionage campaign}
+      \TThree\\
+  \addlinespace
+  8 to 18 Aug 2025 & Salesloft Drift (UNC6395)
+    & Stolen OAuth and refresh tokens for the Drift AI chat agent's
+      integrations were used to export Salesforce data at scale.
+    & Google Threat Intelligence,
+      \href{https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift}{advisory}
+      \TThree\\
+  \addlinespace
+  Jun 2025 & EchoLeak, CVE-2025-32711
+    & A crafted email made Microsoft 365 Copilot exfiltrate data from its
+      context with no user click; rated CVSS 9.3 and fixed server-side.
+    & \href{https://nvd.nist.gov/vuln/detail/CVE-2025-32711}{NVD entry}
+      \TOne; OWASP lists it as the ASI01 example\\
+\end{longtable}
+}
+
+% =========================================================================
+\section{Governance and compliance mapping}
+% =========================================================================
+For an ISO~27001 or SOC~2 programme, the practical late-2026 path is ISO/IEC
+42001 for governance, ISO/IEC 27090 for AI-specific threats, CSA's AICM as the
+control crosswalk, and the AICPA's new AI material for attestation.
+
+\begin{sourcetable}{How to use it}
+  \href{https://www.iso.org/standard/42001}{ISO/IEC 42001:2023}
+    & \TOne & Dec 2023
+    & The certifiable AI management system: the governance wrapper for an
+      agent programme, alongside ISO~27001.\\
+  \addlinespace
+  \href{https://www.iso.org/standard/27090}{ISO/IEC 27090:2026}
+    & \TOne & Oct 2026
+    & Guidance on AI-specific threats and mitigations that extends 27001 and
+      27002; not certifiable on its own.\\
+  \addlinespace
+  CSA,
+    \href{https://cloudsecurityalliance.org/artifacts/ai-controls-matrix-v1-1}{AI Controls Matrix v1.1}
+    & \TTwo & 22 Jun 2026
+    & 247 control objectives in 18 domains, mapped to ISO 42001, ISO 27001,
+      BSI AIC4, NIST AI RMF and the EU AI Act. CSA reports a 59\% ``no gap''
+      alignment with ISO 42001.\\
+  \addlinespace
+  CSA,
+    \href{https://cloudsecurityalliance.org/blog/2025/08/20/announcing-the-ai-controls-matrix-and-iso-iec-42001-mapping-and-the-roadmap-to-star-for-ai-42001}{AICM to ISO/IEC 42001 mapping}
+    & \TTwo & 20 Aug 2025
+    & Control-by-control mapping with pointers to ISO 27001 and 27002 where
+      they close gaps; the on-ramp to STAR for AI.\\
+  \addlinespace
+  AICPA,
+    \href{https://www.aicpa-cima.com/news/article/aicpa-proposes-update-of-soc-2-r-trust-services-criteria-to-enhance-the-relevance-usability-and-value-of-cpas-reports}{proposed 2027 SOC~2 Trust Services Criteria}
+    (\href{https://www.journalofaccountancy.com/news/2026/oct/aicpa-proposes-improvements-to-soc-2-trust-services-criteria/}{coverage})
+    & \TOne & 28 Oct 2026
+    & Exposure draft adding AI points of focus such as AI governance, model
+      monitoring, prompt manipulation and data poisoning. Comments close
+      15~Jan~2027; if approved, effective for engagements from
+      31~Dec~2027.\\
+  \addlinespace
+  AICPA and AIUC,
+    \href{https://www.aicpa-cima.com/news/article/auditors-meet-urgent-demand-for-ai-assurance-with-new-offering-from-aicpa-and-aiuc}{SOC~2 + AIUC-1 joint offering}
+    & \TOne\newline\TTwo & 19 Oct 2026
+    & One CPA-led engagement pairing a SOC~2 report with AIUC-1
+      certification and technical testing of agents; full launch expected in
+      early 2027.\\
+  \addlinespace
+  AICPA Q\&A Section 9561
+    (\href{https://dart.deloitte.com/USDART/home/news/all-news/2026/sep/aicpa-releases-tqas-service-organization-use-ai}{Deloitte summary})
+    & \TOne & 11 Sep 2026
+    & How a service organization's own use of AI affects SOC~1 and SOC~2
+      examinations.\\
+  \addlinespace
+  NIST \href{https://csrc.nist.gov/pubs/ir/8596/iprd}{Cyber AI Profile},
+    \href{https://csrc.nist.gov/Projects/cosis}{COSIS overlays},
+    \href{https://www.etsi.org/newsroom/press-releases/2627-etsi-releases-world-leading-standard-for-securing-ai}{ETSI EN 304 223}
+    and \href{https://www.din.de/en/wdc-beuth:din21:402183586}{prEN 18282}
+    & \TOne & 2025 to 2026
+    & The CSF 2.0, SP 800-53, ETSI and EU AI Act routes; detail in the
+      standards section.\\
+\end{sourcetable}
+
+% =========================================================================
+\section{Verification notes and remaining gaps}
+% =========================================================================
+This guide began from a short overview of long-horizon multi-agent
+architectures. That overview's key claims check out, with one attribution fix;
+its sources explain how to build these systems rather than how to secure them,
+which is why few of them appear above.
+
+\subsection{Checks on the originating overview}
+\begin{itemize}
+  \item \textbf{AgentWorld:} verified.
+        \href{https://arxiv.org/abs/2609.31590}{arXiv 2609.31590} by Shu
+        et al. (25~September~2026) reports 50+ rounds, 3 to 20 agents and a
+        best score of 52.0\%.
+  \item \textbf{Durable execution:} the martinfowler.com article is by Kiran
+        Prakash, not Martin Fowler:
+        \href{https://martinfowler.com/articles/durable-execution-agents.html}{Long-horizon
+        agents and durable execution} (10~November~2026). Its section on text
+        that steers the agent is worth citing.
+  \item \textbf{Token cost:} Anthropic's
+        \href{https://www.anthropic.com/engineering/multi-agent-research-system}{multi-agent
+        research system post} (13~June~2025) says agents use about 4 times,
+        and multi-agent systems about 15 times, the tokens of a chat. It also
+        covers checkpoints and limits on spawning subagents.
+  \item \textbf{Lower-authority items:} the Medium post and the YouTube talks
+        are fine for orientation but should not anchor a security standard.
+        The NeurIPS 2024, ICML 2024, IEEE robotics, Atlassian and EPAM links
+        were not checked in this pass.
+\end{itemize}
+
+\subsection{Where authoritative guidance is still thin}
+\begin{warnbox}[Open gaps]
+\begin{itemize}
+  \item \textbf{No multi-agent control baseline.} NIST's agent overlays
+        (COSIS) exist only as proposed use cases, and a 2026 cross-framework
+        study found existing frameworks centre on a single model or agent.
+  \item \textbf{Long-lived state.} Memory provenance, revocation and recovery
+        are research problems; the 2026 SoK names closing attack paths and
+        recovery as open challenges.
+  \item \textbf{Evaluation length.} Control and monitoring results come from
+        tasks far shorter than multi-day runs, and their authors flag longer
+        trajectories as untested.
+  \item \textbf{Inter-agent trust.} A2A leaves peer authentication to the
+        schemes each agent declares; signed Agent Cards are a recommended
+        extra control, not a default.
+  \item \textbf{Attestation.} The AICPA's AI points of focus are still an
+        exposure draft; until the 2027 criteria take effect or are adopted
+        early, SOC~2 has no AI-specific points of focus to test agents
+        against.
+\end{itemize}
+\end{warnbox}
+
+\end{document}
