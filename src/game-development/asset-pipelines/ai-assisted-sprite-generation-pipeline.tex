@@ -1,1150 +1,678 @@
-% -------------------------------------------------------------------------
-% File: src/game-development/asset-pipelines/ai-sprite-generation-pipeline.tex
-% Style: style v1.0 (see tooling/latex/style.sty)
-% Build: pdflatex via latexmk; minted-aware with listings fallback.
-% -------------------------------------------------------------------------
+% File: src/game-development/asset-pipelines/ai-assisted-sprite-generation-pipeline.tex
+% Canonical build: repository latexmk / pdfLaTeX, minted.
 \documentclass[11pt]{article}
 \usepackage{technical-design-spec}
-
-% \usepackage{microtype} % Removed due to font issues
-% listings removed; minted is now the canonical backend
-
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue!60!black,
-    urlcolor=blue!70!black,
-    citecolor=blue!70!black,
-    pdftitle={AI-Assisted Sprite Generation Pipeline},
-    pdfauthor={Jordan Suber}
-}
-
-% Code listing style
-% listings macros removed; minted is the canonical backend
-
-% Custom boxes for tips and warnings
-
-\newtcolorbox{warningbox}{
-    colback=red!5!white,
-    colframe=red!75!black,
-    title=Warning,
-    fonttitle=\bfseries
-}
-
-\newtcolorbox{technicalbox}{
-    colback=green!5!white,
-    colframe=green!60!black,
-    title=Technical Deep Dive,
-    fonttitle=\bfseries
-}
-
-\pagestyle{fancy}
-\fancyhf{}
-\setlength{\headheight}{14pt}
-\rhead{AI Sprite Pipeline}
-\lhead{Jordan Suber}
-\cfoot{\thepage}
-
-\title{\textbf{AI-Assisted Sprite Generation Pipeline}\\
-\large A Comprehensive Technical Guide for Indie Game Development}
-\author{Jordan Suber\\
-\texttt{Working Notes \& Implementation Guide}}
-\date{\today}
-
+\title{AI-Assisted Sprite Generation for Game Development\\
+\large Generative Models, Character Consistency, Animation Systems, Asset Pipeline Architecture, Automation, and Production Integration}
+\author{Jordan Suber}
+\date{Version 3.0 draft --- 4 December 2026}
 \begin{document}
 \maketitle
-
 \begin{abstract}
-This document provides a comprehensive technical framework for integrating AI-assisted sprite generation into a professional game development pipeline. It covers tool selection, workflow automation, version control integration, quality assurance processes, and cost optimization strategies. Designed for technically-oriented indie developers working with custom engines and build systems, this guide emphasizes repeatability, maintainability, and production-grade asset management.
+This engineering reference separates probabilistic image synthesis from
+the controlled production of reproducible runtime assets. It compares
+general-purpose image generation, specialized sprite systems, local
+inference, conventional animation and hybrid approaches. It specifies
+artifact contracts, validation and promotion boundaries, runtime
+integration, provenance, economic modeling and a benchmark protocol.
+Provider capabilities are documentation-derived rather than experimentally
+verified. The research cutoff is 4 December 2026; this revision is a draft
+until repository compilation, diagram rendering and remaining evidence
+checks are complete.
 \end{abstract}
-
 \tableofcontents
-\newpage
 
-\section{Executive Summary}
+\section{Executive summary and scope}
+A visually attractive image is not necessarily a game asset. A production
+sprite has a stable identifier, known geometry, approved art direction,
+frame timing, a documented alpha convention, a pivot and a valid runtime
+import. The authoritative simulation owns collision and gameplay events;
+the generated pixels do not. Treat model output as a candidate, not a
+release artifact. The recommended architecture has a provider-independent
+request contract, an isolated generation worker, a deterministic
+transformation pipeline and a human-controlled promotion gate.
 
-Building a highly technical indie game requires balancing creative vision with engineering rigor. This document presents a production-ready pipeline for AI-assisted sprite generation that addresses:
+This guide targets an indie or small technical team with a custom engine
+or conventional 2D engine. It covers offline production, not live generation
+during gameplay. The companion 3D asset generation guide in this
+collection covers mesh production; the 3D-to-2D technique here assumes an
+approved model and rig. The animation timing collection provides related
+timing and animation design material.
 
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Style Consistency:} Maintaining visual coherence across hundreds or thousands of assets
-    \item \textbf{Animation Readiness:} Generating sprites optimized for sprite sheets, walk cycles, attack animations, and state machines
-    \item \textbf{Budget Management:} Achieving professional results within indie constraints (target: \$100--\$200/month)
-    \item \textbf{Technical Integration:} Seamless incorporation into Git workflows, CI/CD pipelines, and custom build systems
-    \item \textbf{Scalability:} Supporting iterative development from prototyping through production
-\end{itemize}
+\subsection{Evidence and terminology}
+Official API references and provider documentation establish supported
+interfaces, not comparative quality. Original papers establish only their
+reported experiments. Pricing is a dated observation, not a quote.
+Architectural requirements, examples, budgets and acceptance thresholds
+in this guide are proposed engineering decisions unless marked as
+measurements. No paid inference or engine test was performed for this
+revision. The companion research audit records removed claims and
+outstanding verification.
 
-\subsection*{Recommended Minimal Stack}
+A sprite is a raster representation of an object. A frame is one pose or
+visual state at a particular time. A sprite sheet stores multiple frames
+in a raster; an atlas may pack independent regions with metadata.
+A tileset uses repeated modular regions; a tile map assigns those regions
+to world positions. A generation request describes desired content;
+a runtime manifest describes approved content.
 
-For developers starting immediately, the minimal viable toolchain consists of:
+\section{Generative methods}
+Diffusion models learn denoising steps; latent diffusion works in a
+compressed representation. Diffusion transformers use transformer
+blocks in the denoising model. Flow matching learns a transport field
+between distributions; a rectified flow formulation seeks simpler
+trajectories. Autoregressive methods instead predict successive
+representations or tokens. These are model families, not promises of
+pixel accuracy or controllable game geometry.
 
+Image editing uses an input image, with optional masks or additional
+references. Inpainting modifies selected regions; outpainting extends
+the canvas. Model-specific input size, masks, output formats, alpha
+support and request parameters must be negotiated by the adapter.
+A reference image can reduce appearance drift but cannot serve as a
+hard equality constraint.
+
+\subsection{General-purpose generation: current candidates}
+OpenAI documents GPT Image 2.6 Sunburst and Flare for new integrations;
+the API guide includes model-specific output controls and cost estimation.
+DALL-E 3 API support ended on 12 May 2026. Do not build a new adapter for
+a retired API or infer an API entitlement from a ChatGPT subscription
+\cite{openai,oaapi}. Use documented model identifiers and validate actual
+alpha output and dimensions.
+
+Black Forest Labs lists FLUX 3.1 Image and an open-weight FLUX 3 Image
+Klein in its current catalog; its FLUX.2 implementation illustrates
+single- and multiple-reference editing and differing model licenses
+\cite{bfl,flux2}. Treat claimed latency as a vendor claim until benchmarked.
+Stable Diffusion remains a local inference candidate, but weight license,
+adapter compatibility and memory must be checked per revision; the
+Stability Core Model license has revenue-dependent conditions
+\cite{stability}.
+
+Midjourney is an interactive concept-art option. Omni Reference is
+documented for version 7; intricate details may drift. Its terms
+restrict automated interaction; keep it outside an unattended adapter
+unless explicit authorization covers the integration \cite{mjref,mjterms}.
+Evaluate Google's, Adobe's and other providers' current image interfaces
+against the same contract before adoption. No comparative ranking is
+established here.
+
+\subsection{Specialized sprite systems}
+PixelLab's documented Animate with Text Pro workflow accepts a character
+reference and action description. Its documented 32- and 64-pixel
+reference cases output sixteen frames in a four-by-four grid; larger
+reference bands have different frame counts. Transparency and view
+options are documented \cite{pixel}. These are interface properties,
+not guarantees that frame order, identity and pixel clusters meet a
+particular project's requirements.
+
+Ludo documents reference-based animation, keyframes, motion transfer,
+directional sprites and sprite-sheet options \cite{ludo}. Its game asset
+documentation describes a REST API, MCP integration and engine file
+exports, with API keys on Pro and Studio plans \cite{ludoapi}. Verify the
+current request contract and plan before implementation. A tool-generated
+engine import file still requires independent validation.
+
+Scenario, Neta.art, Pixela AI, pixie.haus, Leonardo and Runway remain
+candidate investigations, not required subscriptions. No verified
+comparative performance or entitlement claim is made for these products
+in this revision. Do not equate a texture generator with a character
+sprite generator based on a similar name.
+
+\section{Consistency and animation research}
+\subsection{Conditioning and adaptation}
+Maintain a canonical reference set with approved views, palette,
+proportions, accessories, line weight and lighting. Use held-out poses
+and characters for evaluation. LoRA adds trainable low-rank updates to
+selected model parameters; effectiveness depends on training data,
+base model, target layers, optimizer and conditioning. A text label
+alone does not load adapter weights. IP-Adapter introduces visual
+conditioning; compatible pipelines can combine it with structural
+control or other adapters \cite{ip}. Pose, edge, depth and segmentation
+conditions constrain different aspects of the result. DreamBooth-style
+subject personalization and other fine-tuning approaches require
+specific license and dataset checks. Neither a fixed seed nor
+fine-tuning guarantees identity. Choose data quantity by held-out
+evaluation, not a universal twenty-to-fifty-image rule.
+
+Separate style from character identity and pose. Test view consistency
+for each direction; mirroring is acceptable only when asymmetric
+equipment, markings, lighting and gameplay semantics permit it.
+Store the style version and canonical reference hashes.
+
+\subsection{Motion approaches}
+Text-to-image per frame is inexpensive to prototype but often changes
+shape, costume and position. Reference-conditioned video or animation
+models can improve temporal continuity but may introduce background
+drift, camera movement, motion blur and intermediate colors.
+Keyframe conditioning fixes target poses more directly; interpolation
+can fill intermediate frames but must be inspected for occlusion and
+fast motion. Optical flow estimates correspondence, not semantic
+correctness. For attacks, authored anticipation, impact and recovery
+timing are authoritative. Extract frames at known timestamps, normalize
+the baseline and manually review silhouette, contact and loop seams.
+
+For a large cast, compare layered sprite assembly, reusable skeletons,
+procedural part combinations and orthographic rendering of rigged 3D
+models. Skeletons permit animation reuse but can distort pixel clusters;
+3D rendering provides consistent viewpoint and geometry at the cost
+of rigging and rendering work. A hybrid approach generates key art,
+then uses approved poses, rigs and deterministic exports.
+
+\subsection{Recent sprite-specific research}
+Two October 2026 preprints are especially relevant. Alonso and Patow
+investigate a sprite-oriented U-Net interpolator with alpha-aware
+operations and report mean FLIP error 0.258 on 42 test triplets,
+compared with 0.313 for RIFE under their experiment \cite{interp}.
+This is a small benchmark, not proof of superiority on all art styles
+or complete animation cycles. Their subsequent directional-frame
+study trains separate predictors for earlier, intermediate and later
+frames using 280 training triplets and evaluates 42 test triplets
+\cite{direction}. Temporal direction is not eight-way camera
+orientation. These are preprints from the same authors and should
+not be counted as independent replication. Evaluate their suitability
+with held-out project sprites, including occlusion and squash-and-stretch.
+Do not assert a production deployment or reproduced result.
+
+\section{Pixel-art and HD production}
+A pixel-art contract defines native canvas dimensions, palette,
+pixel grid, viewpoint, outline style and permitted alpha values.
+Quantization reduces colors; it cannot repair poor cluster placement,
+an inconsistent silhouette or malformed limbs. Nearest-neighbor
+scaling preserves source pixel boundaries at integer scales but
+does not reconstruct intentionally authored pixel art. Avoid treating
+every color transition as an anti-aliasing defect: an approved artist
+may intentionally use intermediate colors or alpha for a particular
+asset class. For strict binary alpha, every alpha sample must be
+either zero or 255. Merely counting distinct alpha values is
+insufficient. Ignore fully transparent RGB samples for visible palette
+checks; specify whether alpha participates in the palette.
+
+For HD sprites define color space, alpha convention, target density
+and silhouette tolerances. Straight and premultiplied alpha require
+different blend conventions; keep the asset and shader consistent.
+Perform filtering in the appropriate color space and avoid matte
+halos. Keep pixel-art and HD profiles separate. A tileset test compares
+shared boundaries and assembles multiple neighboring combinations;
+one seamless image does not prove compatible terrain transitions.
+
+\section{Reference pipeline and trust boundaries}
+\subsection{Stages and contracts}
 \begin{enumerate}
-    \item \textbf{Stable Diffusion} (self-hosted) -- Style exploration and bulk generation
-    \item \textbf{Midjourney} (Standard plan) -- High-quality concept art and visual identity
-    \item \textbf{Ludo.ai Sprite Generator} (Indie plan) -- Animation-ready sprite sheets
-    \item \textbf{ChatGPT Plus with DALL-E 3} -- Prompt engineering, automation scripts, and rapid prototyping
+\item Specify asset, art direction, approved source references and rights.
+\item Construct an immutable request containing model selection, budget,
+      output constraints, inputs and configuration hashes.
+\item Authorize a queued job; a provider adapter submits it and records
+      the provider job identifier and actual cost.
+\item Store returned images as untrusted immutable candidates. Decode
+      within resource limits and reject malformed files.
+\item Select candidate poses; generate missing frames through an
+      approved motion strategy or use authored keyframes.
+\item Normalize canvas, alpha, palette, alignment and timing using
+      versioned deterministic operations. Record transformation lineage.
+\item Validate structure and provenance; send visual review to the
+      designated artist. Rejected items return to correction or generation.
+\item Approve the exact content hash and specification version; package
+      approved frames, atlas regions and metadata using pinned tools.
+\item Verify the runtime import; publish an immutable bundle and its
+      manifest, with rollback to an earlier approved bundle.
 \end{enumerate}
-
-This minimal stack costs approximately \$59/month and covers 80\% of production needs. Additional specialized tools can be added as requirements crystallize.
-
-\section{Context and Goal}
-
-You are building a \emph{highly technical} game and need help with:
-\begin{itemize}
-    \item Generating high-quality sprites.
-    \item Maintaining \textbf{style consistency} and \textbf{animation readiness} (sprite sheets, walk cycles, attack cycles, etc.).
-    \item Doing this within a sane budget while retaining strong control over the art direction.
-\end{itemize}
-
-There is a growing ecosystem of AI tools aimed at sprite creation. The goal of this document is to:
-\begin{enumerate}
-    \item Map the relevant tools into \textbf{clear roles} inside a production pipeline.
-    \item Suggest a \textbf{combination of tools} that plays to their strengths.
-    \item Give you enough structure that you can plug this into your existing, very technical workflow (Git, CI, custom build system, etc.).
-\end{enumerate}
-
-\vspace{0.5em}
-This is not about using \emph{all} tools all the time, but about selecting a core stack and then selectively adding specialized tools where they offer real leverage.
-
-\section{Tools Overview (with Roles and Links)}
-
-Below is a curated list of the tools you mentioned, plus how they can logically fit into a single pipeline. URLs are included for quick reference.
-
-\subsection{Stable Diffusion / Stability AI}
-
-\begin{itemize}
-    \item \textbf{What it is:} Open(-ish) diffusion models you can self-host or access via API.
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Style exploration and prototyping.
-        \item Generating raw concepts, backgrounds, and base poses.
-        \item Training/finetuning on your own sprite set for strong style-lock.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item Full control over resolution, prompts, and model variants.
-        \item You can integrate this deeply into your own technical pipeline (Python scripts, CI, local GPU).
-        \item Great for bulk experiments (many variations, batch jobs).
-    \end{itemize}
-    \item \textbf{Link:} \url{https://stability.ai/} and open implementations (e.g.\ \url{https://github.com/Stability-AI/stablediffusion} or popular forks).
-    \item \textbf{Cost:} Model weights are free under specific licences; running costs are your GPU/compute or any API usage.
-\end{itemize}
-
-\subsection{Midjourney}
-
-\begin{itemize}
-    \item \textbf{What it is:} A Discord-based AI image generator focused on highly polished, artistic results.
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item High-quality \textbf{concept art} and \textbf{key art} for characters, environments, and promotional pieces.
-        \item Exploring different aesthetics and mood boards.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item Ridiculously good at stylized, striking art; great for locking in the visual identity of your game.
-        \item Can be used to generate clean reference sheets that other tools (or human artists) can follow.
-    \end{itemize}
-    \item \textbf{Link:} \url{https://www.midjourney.com/}
-    \item \textbf{Cost:} Subscription-based (Basic, Standard, Pro, Mega tiers); commonly used tiers are in the \$10--\$30/month range depending on GPU time and annual vs.\ monthly billing.
-\end{itemize}
-
-\subsection{Neta.art}
-
-\begin{itemize}
-    \item \textbf{What it is:} An AI platform focused on \textbf{character consistency}, lore, and world-building, including battle/sprite generation use-cases.
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Maintaining \textbf{consistent characters} across many poses, costumes, and scenes.
-        \item Games that require strong narrative coherence and recurring characters.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item If your game has a cast of recurring characters, Neta.art helps you avoid the ``every sprite looks slightly different'' problem.
-        \item Supports lore and story context, which can be useful if you want art that reflects in-game events or background.
-    \end{itemize}
-    \item \textbf{Link:} \url{https://neta.art/}
-    \item \textbf{Cost:} At the time of writing, there are free/early-access options and evolving paid tiers; check their site for current pricing.
-\end{itemize}
-
-\subsection{Ludo.ai Sprite Generator}
-
-\begin{itemize}
-    \item \textbf{What it is:} A game-dev-focused platform with a dedicated \textbf{Sprite Generator} that can produce static sprites and animate them into sprite sheets (walk, attack, idle, etc.).
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Going from \textbf{text prompt} $\rightarrow$ \textbf{static sprite} $\rightarrow$ \textbf{animated sprite sheet}.
-        \item Quickly populating your game with enemy variants, basic NPCs, and FX sprites.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item Direct exporter to sprite sheets (PNG) with configurable frames and sizes.
-        \item Animation-aware: it can interpret prompts like ``walking cycle'' or ``sword attack''.
-        \item Integrated game-dev features and a credits system tuned to asset generation.
-    \end{itemize}
-    \item \textbf{Link:} \url{https://ludo.ai/features/sprite-generator}
-    \item \textbf{Pricing:} Indie / Pro / Studio tiers, typically around mid two-digit USD per month depending on plan, with annual-billing discounts.
-\end{itemize}
-
-\subsection{Pixela AI}
-
-\begin{itemize}
-    \item \textbf{What it is:} An AI tool specifically aimed at \textbf{pixel art sprites}.
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Low-resolution pixel-art characters, items, and tiles.
-        \item Retro or SNES-style games where strict pixel fidelity matters.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item The UI and model bias are tuned for pixel art, so you spend less time fighting anti-aliasing or over-detailed outputs.
-        \item Good for generating tilesets and simple animated elements in a consistent pixel grid.
-    \end{itemize}
-    \item \textbf{Link:} \url{https://pixela.ai/}
-    \item \textbf{Cost:} Freemium model with paid tiers (e.g.\ Creator / Pro) in the \$5--\$20/month range depending on features and generation volume.
-\end{itemize}
-
-\subsection{PixelLab.ai}
-
-\begin{itemize}
-    \item \textbf{What it is:} A pixel-art-focused AI generator that can generate characters, tiles, icons, and more with style-preserving options.
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Higher-control pixel art generation (palettes, resolutions, specific art styles).
-        \item Complementing Pixela AI; you can cross-check outputs between the two tools.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item Some tiers emphasize palette control and export options (e.g.\ multiple zoom levels, layers).
-        \item Can become your ``pixel art lab'' for refining the final production style.
-    \end{itemize}
-    \item \textbf{Link:} \url{https://pixellab.ai/} (verify official domain; some tools with similar names exist).
-    \item \textbf{Cost:} Subscription tiers (e.g.\ ``Pixel Apprentice'' / ``Pixel Artisan'') typically priced in the low double-digits USD per month.
-\end{itemize}
-
-\subsection{pixie.haus}
-
-\begin{itemize}
-    \item \textbf{What it is:} An AI pixel avatar / sprite tool that supports multiple styles, custom palettes, and some sprite/animation features.
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Rapid generation of \textbf{avatars}, NPCs, and simple character sprites.
-        \item Generating many stylistic variants to pick from.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item Built-in editor and palette controls are handy for quick tweaks without leaving the browser.
-        \item Can output multiple variations at once, helping you quickly explore options.
-    \end{itemize}
-    \item \textbf{Link:} \url{https://pixie.haus/} (or via search if domain changes).
-    \item \textbf{Cost:} Freemium; typically offers some free generations plus credit packs (e.g.\ small packs around a few USD).
-\end{itemize}
-
-\subsection{RunwayML}
-
-\begin{itemize}
-    \item \textbf{What it is:} A creative AI suite focusing on \textbf{video}, \textbf{image}, and compositing, with strong tools for frame-accurate generation.
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Generating or refining animation frames for cutscenes or high-fidelity sequences.
-        \item Style-transfer and post-processing on sequences.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item Good for producing promotional video, cinematic shots, or animatics once your sprite style is locked.
-        \item If you want fluid, stylized video that matches your sprite art style, it can be used to prototype those visuals.
-    \end{itemize}
-    \item \textbf{Link:} \url{https://runwayml.com/}
-    \item \textbf{Cost:} Subscription tiers (Free, Standard, Pro, Unlimited) with pricing starting around low-to-mid double-digits per month; heavy use is credit-based.
-\end{itemize}
-
-\subsection{ChatGPT + DALL-E 3}
-
-\begin{itemize}
-    \item \textbf{What it is:} ChatGPT as a \textbf{prompt engineer}, design partner, and code assistant, plus DALL-E~3 for image generation and sprite sheets (within limits).
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Designing \emph{sprite sheet specifications} (rows, columns, frame layout, naming).
-        \item Generating prompt libraries and style guides for other tools.
-        \item Rapid one-off sprite sheet generation and experimentation.
-    \end{itemize}
-    \item \textbf{Why you care:}
-    \begin{itemize}
-        \item You can describe your technical constraints (tile size, pivot points, engine import format) and let ChatGPT help you design consistent templates.
-        \item DALL-E~3 can generate full sheets in a single image for certain styles, which you can then slice with your own tooling.
-    \end{itemize}
-    \item \textbf{Link:} ChatGPT (web) + DALL-E: \url{https://chat.openai.com/} and API docs at \url{https://platform.openai.com/docs/}.
-    \item \textbf{Cost:} ChatGPT Plus (or higher tiers) subscription plus any per-image API charges for DALL-E.
-\end{itemize}
-
-\subsection{Specialised Sprite GPTs / Assistants}
-
-\begin{itemize}
-    \item \textbf{What they are:} Custom GPTs like ``Sprite Sheet GPT'' that wrap DALL-E and prompt logic specifically for sprite-like outputs.
-    \item \textbf{Best for:}
-    \begin{itemize}
-        \item Quickly getting sprite sheet structures without writing all prompts yourself.
-        \item As examples or starting points for your own custom GPT tuned to your engine.
-    \end{itemize}
-    \item \textbf{Link:} Example: \url{https://chatgpt.com/g/g-bxJtzo7Jb-sprite-sheet-gpt} (subject to change).
-    \item \textbf{Cost:} Typically included with ChatGPT Plus-level access.
-\end{itemize}
-
-\section{High-Level Pipeline: How These Tools Work Together}
-
-Instead of thinking ``which single tool is best,'' treat this as a \textbf{pipeline} with distinct stages:
-
-\subsection{Stage 1: Visual Direction and Concept Art}
-
-\begin{itemize}
-    \item Use \textbf{Midjourney} to explore:
-    \begin{itemize}
-        \item Overall game aesthetic (lighting, color palettes, rendering style).
-        \item Character concepts: front/side poses, costumes, expressions.
-        \item Environment mood pieces.
-    \end{itemize}
-    \item Optionally refine or expand with \textbf{Stable Diffusion}:
-    \begin{itemize}
-        \item Train a small LoRA or style model on your favorite Midjourney outputs + any hand-drawn art.
-        \item Generate many variants with precise control over prompts and seeds.
-    \end{itemize}
-\end{itemize}
-
-At the end of this stage you want:
-\begin{itemize}
-    \item A \textbf{style bible}: sample images, palette notes, line-weight conventions, etc.
-    \item A shortlist of \textbf{canonical character designs}.
-\end{itemize}
-
-\subsection{Stage 2: Character Consistency and Lore}
-
-\begin{itemize}
-    \item Use \textbf{Neta.art} to:
-    \begin{itemize}
-        \item Bind each main character to a consistent representation.
-        \item Generate different outfits, emotional states, and battle poses without drifting style.
-    \end{itemize}
-    \item Parallel use of \textbf{Stable Diffusion} finetuned models for:
-    \begin{itemize}
-        \item Additional angles (top-down, 3/4, back view).
-        \item FX and props consistent with your world.
-    \end{itemize}
-\end{itemize}
-
-Result:
-\begin{itemize}
-    \item A \textbf{coherent character pack} per important character: front/side/back, idle, key actions as static keyframes.
-\end{itemize}
-
-\subsection{Stage 3: Sprite and Sprite-Sheet Generation}
-
-Now you shift into sprite-specific tools:
-
-\begin{itemize}
-    \item \textbf{Ludo.ai Sprite Generator}:
-    \begin{itemize}
-        \item Feed it the concept art or generated static images.
-        \item Use text prompts to create:
-        \begin{itemize}
-            \item Idle loop.
-            \item Walk/run cycles.
-            \item Attack, hit, block, cast, death, etc.
-        \end{itemize}
-        \item Export as sprite sheets (with configurable frame counts and sizes).
-    \end{itemize}
-    \item \textbf{ChatGPT + DALL-E~3}:
-    \begin{itemize}
-        \item Ask ChatGPT to design the \emph{sprite sheet layout}:
-        \begin{itemize}
-            \item Tile size (e.g.\ 64x64).
-            \item Rows = animation states.
-            \item Columns = frames per state.
-            \item Naming conventions and JSON metadata for your engine.
-        \end{itemize}
-        \item Use DALL-E~3 to quickly generate reference sprite sheets, especially for non-pixel art or more painterly styles.
-    \end{itemize}
-\end{itemize}
-
-Here is where you plug in your own tooling:
-\begin{itemize}
-    \item A small Python/C/C++ tool that slices sprite sheets, validates dimensions, and emits metadata for your engine.
-    \item CI jobs that verify new sprite sheets obey naming and layout rules.
-\end{itemize}
-
-\subsection{Stage 4: Pixel-Art Specialisation (If Needed)}
-
-If your game is pixel-art:
-
-\begin{itemize}
-    \item Use \textbf{Pixela AI}, \textbf{PixelLab.ai}, and/or \textbf{pixie.haus} at this stage to:
-    \begin{itemize}
-        \item Translate concept art into strict pixel art.
-        \item Generate tilesets, icons, and additional animation states.
-        \item Enforce palette constraints (e.g.\ NES/GBC/SNES style restrictions).
-    \end{itemize}
-    \item Workflow pattern:
-    \begin{enumerate}
-        \item Generate high-res concepts (Midjourney / SD).
-        \item Downscale, quantize, and use pixel tools to re-interpret as true pixel art.
-        \item Hand-tweak important hero assets in a traditional editor (Aseprite, etc.).
-    \end{enumerate}
-\end{itemize}
-
-\subsection{Stage 5: Cinematic / High-Fidelity Sequences}
-
-For cutscenes, trailers, or marketing material:
-
-\begin{itemize}
-    \item Use \textbf{RunwayML}:
-    \begin{itemize}
-        \item Generate short animation clips that match your game's visual direction.
-        \item Perform style transfer or frame interpolation to turn keyframes into smooth motion.
-    \end{itemize}
-    \item Possibly feed sprite renders or concept art into Runway as conditioning.
-\end{itemize}
-
-This stage sits slightly outside core gameplay art but adds a professional edge to your presentation.
-
-\subsection{Stage 6: Design, Metadata, and Automation (ChatGPT)}
-
-Throughout all stages, ChatGPT is your:
-\begin{itemize}
-    \item \textbf{Design partner:} writing prompt libraries, style guides, shot lists, and sprite naming conventions.
-    \item \textbf{Technical assistant:} generating scripts that:
-    \begin{itemize}
-        \item Batch rename sprite frames.
-        \item Validate resolution / padding.
-        \item Generate JSON/YAML metadata for your engine (e.g.\ Godot, Unity, custom C engine).
-    \end{itemize}
-    \item \textbf{Documentation engine:} auto-generating per-sprite documentation and export logs.
-\end{itemize}
-
-\section{Recommended Core Stack for Your Use Case}
-
-Given that your project is highly technical and you are comfortable with automation and scripting, a good, pragmatic stack would be:
-
-\subsection{Core Concept and Style}
-
-\begin{itemize}
-    \item \textbf{Midjourney} for high-quality \textbf{concept art}.
-    \item \textbf{Stable Diffusion} (self-hosted) for:
-    \begin{itemize}
-        \item Bulk variant generation.
-        \item Possible finetuning on your own sprite sets.
-    \end{itemize}
-\end{itemize}
-
-\subsection{Character Consistency}
-
-\begin{itemize}
-    \item \textbf{Neta.art} for binding characters to a consistent look across poses and story beats.
-\end{itemize}
-
-\subsection{Sprite Sheet Production}
-
-\begin{itemize}
-    \item \textbf{Ludo.ai Sprite Generator} as the workhorse for:
-    \begin{itemize}
-        \item Turning concepts into \textbf{animated} sprite sheets.
-        \item Generating FX sprites, enemy variants, and filler content.
-    \end{itemize}
-    \item \textbf{ChatGPT + DALL-E~3} for:
-    \begin{itemize}
-        \item Designing sprite sheet layouts and metadata formats.
-        \item Quick experiments and style variations.
-    \end{itemize}
-\end{itemize}
-
-\subsection{Pixel-Art Route (Optional but Likely for a Technical Game)}
-
-If you commit fully to pixel art:
-
-\begin{itemize}
-    \item \textbf{Pixela AI} + \textbf{PixelLab.ai} as your primary pixel-art generators.
-    \item \textbf{pixie.haus} as a fast way to throw many avatar/character variants at the wall and see what sticks.
-\end{itemize}
-
-\subsection{Cinematic / Marketing Layer}
-
-\begin{itemize}
-    \item \textbf{RunwayML} for:
-    \begin{itemize}
-        \item Trailer shots.
-        \item Animated promotional sequences that echo your in-game art style.
-    \end{itemize}
-\end{itemize}
-
-\section{How to Phase This In (So It Doesn't Overwhelm You)}
-
-You do \emph{not} need to adopt everything at once. A sane adoption sequence:
-
-\subsection*{Phase 1: Lock the Style}
-
-\begin{enumerate}
-    \item Use Midjourney to explore and pick a stable art direction.
-    \item Use Stable Diffusion locally for further variations and to test how well the style can be reproduced automatically.
-\end{enumerate}
-
-\subsection*{Phase 2: Build a Single Character Pipeline}
-
-\begin{enumerate}
-    \item Choose one hero character.
-    \item Use Neta.art to keep that character consistent across concept pieces.
-    \item Use Ludo.ai to:
-    \begin{itemize}
-        \item Generate an idle, walk, run, and attack animation as sprite sheets.
-    \end{itemize}
-    \item Use ChatGPT to:
-    \begin{itemize}
-        \item Define the sprite sheet structure and write scripts to slice and import into your engine.
-    \end{itemize}
-\end{enumerate}
-
-\subsection*{Phase 3: Decide on Pixel vs Non-Pixel Look}
-
-\begin{itemize}
-    \item If pixel:
-    \begin{itemize}
-        \item Start pushing that single character through Pixela / PixelLab / pixie.haus.
-        \item Decide on palette, resolution, and tile grid.
-    \end{itemize}
-    \item If non-pixel:
-    \begin{itemize}
-        \item Focus on Ludo.ai + Stable Diffusion + DALL-E pipelines for clean HD sprites.
-    \end{itemize}
-\end{itemize}
-
-\subsection*{Phase 4: Expand to the Cast and Enemies}
-
-\begin{itemize}
-    \item Once a single character pipeline works, clone that structure:
-    \begin{itemize}
-        \item Neta.art for consistency.
-        \item Ludo.ai for animations.
-        \item Pixel-art tools if needed.
-        \item ChatGPT for metadata and automation.
-    \end{itemize}
-\end{itemize}
-
-\subsection*{Phase 5: Add Cinematics (Optional)}
-
-\begin{itemize}
-    \item When you are close to vertical slice, start experimenting with RunwayML for:
-    \begin{itemize}
-        \item Intro cinematic.
-        \item Ending cutscene.
-        \item Trailer shots.
-    \end{itemize}
-\end{itemize}
-
-\section{Putting It All Together for Your ``Highly Technical'' Game}
-
-For a highly technical project (custom engine, C / C++ core, advanced build system), the key is \textbf{controllability and repeatability}. The tools stack above supports that by:
-
-\begin{itemize}
-    \item Using \textbf{Midjourney} and \textbf{Stable Diffusion} to explore styles and lock in a look.
-    \item Using \textbf{Neta.art} to enforce character consistency across time.
-    \item Using \textbf{Ludo.ai Sprite Generator} to produce game-ready sprite sheets from those consistent characters.
-    \item Using \textbf{Pixela / PixelLab / pixie.haus} when you want to strictly adhere to pixel aesthetics.
-    \item Using \textbf{RunwayML} for any high-end sequence work outside strict sprite constraints.
-    \item Using \textbf{ChatGPT + DALL-E~3} to design the glue: prompt libraries, metadata schemas, automation scripts, and occasional sprite-sheet experiments.
-\end{itemize}
-
-Over time, your ``AI art pipeline'' becomes as much a part of your build system as your compiler or asset bundler: scripts call APIs or local models, slice sprite sheets, validate outputs, and push them into your version control.
-
-If you want a minimal starting combo specifically tuned to your situation, it would be:
-\begin{itemize}
-    \item \textbf{Stable Diffusion + Midjourney} to establish the style.
-    \item \textbf{Ludo.ai Sprite Generator} as the primary sprite-sheet factory.
-    \item \textbf{ChatGPT + DALL-E~3} to explore styles, refine prompts, and generate scripts and metadata for animation integration.
-    \item \textbf{Pixela / PixelLab / pixie.haus} added later if you commit to a strictly pixel-art visual direction.
-\end{itemize}
-
-From here you can refine the pipeline by:
-
-\begin{itemize}
-    \item Locking in target resolution (e.g.\ 32x32, 64x64, 128x128).
-    \item Defining camera and perspective (top-down, side-view, isometric).
-    \item Standardising sprite-sheet layout and animation state naming so your engine and build system can consume them consistently.
-\end{itemize}
-
-\section{Annual Cost Summary for Using All Tools}
-
-While many of these tools have generous free tiers, it is helpful to estimate a realistic annual budget if you lean on them regularly during development. Table~\ref{tab:annual-cost} assumes:
-
-\begin{itemize}
-    \item One solo developer.
-    \item Annual billing where a discounted yearly price is available (Ludo.ai, Midjourney, RunwayML).
-    \item Light--moderate usage of credit-based tools (pixie.haus and DALL-E~3).
-    \item Self-hosted Stable Diffusion (no licence fee, hardware costs excluded).
-    \item Neta.art used in its current (largely free) form.
-\end{itemize}
-
-Under those assumptions, a representative ``full-stack'' sprite pipeline using all tools looks like this:
-
-\begin{table}[htbp]
-    \centering
-    \begin{tabular}{p{3.2cm}p{5.3cm}rr}
-        \toprule
-        \textbf{Tool} & \textbf{Plan / Assumption} & \textbf{Monthly (USD)} & \textbf{Annual (USD)} \\
-        \midrule
-        Ludo.ai & Indie plan, billed annually & \$15.00 & \$180.00 \\
-        Pixela AI & Creator plan & \$8.00 & \$96.00 \\
-        PixelLab & Pixel Apprentice tier & \$12.00 & \$144.00 \\
-        pixie.haus & $\approx$1 $\times$ 600-credit pack per month & \$5.00 & \$60.00 \\
-        Midjourney & Standard plan, billed annually & \$24.00 & \$288.00 \\
-        RunwayML & Standard plan, billed annually & \$12.00 & \$144.00 \\
-        ChatGPT Plus & 1 seat (with DALL-E in ChatGPT) & \$20.00 & \$240.00 \\
-        DALL-E 3 API & $\approx$1{,}000 1024$\times$1024 images per year & \$3.33 & \$40.00 \\
-        Stable Diffusion & Self-hosted under community licence & \$0.00 & \$0.00 \\
-        Neta.art & Current early-access usage & \$0.00 & \$0.00 \\
-        \midrule
-        \textbf{Total} & & \textbf{\$99.33} & \textbf{\$1{,}191.96} \\
-        \bottomrule
-    \end{tabular}
-    \caption{Representative solo-dev budget for using all tools in the pipeline.}
-    \label{tab:annual-cost}
-\end{table}
-
-In practice, you can often spend \emph{less} than this:
-
-\begin{itemize}
-    \item Rely more on Stable Diffusion, Neta.art, and ChatGPT+DALL-E, and only subscribe to Midjourney / RunwayML during heavy concept or trailer-production phases.
-    \item Use pixie.haus and DALL-E in bursts (buying credits when needed) rather than as a fixed monthly line item.
-    \item Start with the lowest paid tiers (e.g.\ Ludo Indie, Midjourney Basic) and upgrade only if you are consistently hitting limits.
-\end{itemize}
-
-This section is meant as a planning baseline, not a hard requirement; you can tune each line item to match your actual workflow and production schedule.
-
-\section{Pipeline Architecture and Implementation}
-
-\subsection{Recommended Pipeline Stages}
-
-A production-ready sprite generation pipeline consists of five key stages:
-
-\begin{enumerate}
-    \item \textbf{Concept \& Style Definition} -- Establish visual identity using Midjourney and Stable Diffusion
-    \item \textbf{Asset Generation} -- Bulk sprite creation with style consistency
-    \item \textbf{Quality Assurance} -- Automated validation and human curation
-    \item \textbf{Post-Processing} -- Optimization, metadata generation, and packaging
-    \item \textbf{Version Control \& Deployment} -- Git integration and CI/CD automation
-\end{enumerate}
-
-\subsection{Automation Framework}
-
-\subsubsection{Batch Generation Script}
-
-\begin{minted}[caption={Automated batch sprite generation}]{Python}
-#!/usr/bin/env python3
-"""
-Batch Sprite Generation System
-Manages generation across multiple AI tools with consistent style
-"""
-
-import requests
-import json
-import os
-from typing import List, Dict
-
-class SpritePipeline:
-    def __init__(self, config_path: str):
-        with open(config_path) as f:
-            self.config = json.load(f)
-
-        self.sd_url = self.config['stable_diffusion_url']
-        self.output_dir = self.config['output_directory']
-        self.style_lora = self.config['style_lora']
-
-    def generate_batch(self, prompts: List[str]) -> List[Dict]:
-        """Generate multiple sprites with consistent style"""
-        results = []
-
-        for idx, prompt in enumerate(prompts):
-            print(f"Generating {idx+1}/{len(prompts)}: {prompt}")
-
-            payload = {
-                "prompt": f"{prompt}, {self.style_lora}",
-                "negative_prompt": "blurry, low quality, deformed",
-                "steps": 25,
-                "cfg_scale": 7.5,
-                "width": 512,
-                "height": 512,
-                "seed": -1
-            }
-
-            response = requests.post(
-                f"{self.sd_url}/sdapi/v1/txt2img",
-                json=payload
-            )
-
-            if response.status_code == 200:
-                data = response.json()
-                filename = f"sprite_{idx:04d}.png"
-                filepath = os.path.join(self.output_dir, filename)
-
-                # Save image (base64 decode and save)
-                import base64
-                from PIL import Image
-                import io
-
-                image_data = base64.b64decode(data['images'][0])
-                image = Image.open(io.BytesIO(image_data))
-                image.save(filepath)
-
-                results.append({
-                    "path": filepath,
-                    "prompt": prompt,
-                    "success": True
-                })
-            else:
-                results.append({
-                    "prompt": prompt,
-                    "success": False,
-                    "error": response.text
-                })
-
-        return results
-
-# Usage
-pipeline = SpritePipeline("config/pipeline.json")
-
-enemy_prompts = [
-    "goblin warrior with sword, side view, game sprite",
-    "goblin archer with bow, side view, game sprite",
-    "goblin shaman with staff, side view, game sprite"
-]
-
-results = pipeline.generate_batch(enemy_prompts)
-print(f"Generated {len([r for r in results if r['success']])} sprites successfully")
+The worker cannot write to the release store. The promoter cannot
+change pixels without invalidating approval. A reviewer cannot approve
+an artifact lacking required rights evidence. An orchestrator coordinates
+jobs but does not bypass policy. Separate the credentials for submission,
+artifact storage and promotion.
+
+\subsection{Component responsibilities}
+\begin{description}
+\item[Specification] SpriteSpecification and AnimationSpecification
+  define dimensions, directions, frames and gameplay-owned metadata.
+\item[Orchestrator] PipelineOrchestrator queues requests, reserves
+  budget, tracks state and handles cancellation.
+\item[Ports] SpriteGenerationPort, AnimationGenerationPort and
+  ImageEditingPort define capability discovery, submission and polling.
+  GenerationProviderAdapter implements provider-specific contracts.
+\item[Artifact store] ArtifactStore writes immutable bytes by digest.
+  ProvenanceRecorder binds the request, result and transform versions.
+\item[Evaluation] SpriteValidator enforces structural constraints;
+  ConsistencyEvaluator and AnimationEvaluator produce review signals,
+  not automatic aesthetic approval.
+\item[Packaging] SpriteSheetBuilder and TextureAtlasPacker consume only
+  approved frames and emit layout metadata. AssetManifest binds
+  artifacts, review records and runtime contracts.
+\item[Promotion] AssetPromotionService enforces rights, review and
+  validation gates, then publishes a versioned bundle.
+\end{description}
+Use strategy selection for model and animation alternatives, factories
+for adapter configuration and ports for provider independence. Persist
+job transitions with optimistic concurrency. Retry a known transient
+failure with capped exponential backoff and jitter; a lost submission
+response is ambiguous and may incur charges. Reconcile an existing
+job or provider-supported idempotency key before resubmitting.
+Reserve budget atomically across workers. Cache a verified output
+by an immutable request plus execution profile, not prompt text alone.
+Unknown price or unsupported capability fails closed.
+
+\subsection{Architecture view index}
+The adjacent PlantUML sources describe context, logical workflow,
+components, adapter boundaries, lifecycle, generation, animation,
+review, provenance, promotion and deployment. Each view has a
+distinct concern. The diagrams use repository house styles and are
+pending CI rendering. The source stems are prefixed with this
+document's filename to preserve Pages association.
+
+\section{Asset contracts and reproducibility}
+Use top-left pixel origin and half-open rectangles in the canonical
+manifest. Explicitly convert to the runtime coordinate convention.
+Specify frame durations in integer milliseconds; gameplay events are
+integer simulation ticks or authored event timestamps with declared
+semantics. Pivots are expressed in untrimmed source coordinates.
+Preserve original canvas dimensions and trim offsets after packing.
+A hash binds the exact bytes, not the appearance.
+
+The following JSON is an illustrative request, not generated output.
+\begin{minted}{json}
+{
+  "schema_version": 1,
+  "asset_id": "hero.guard",
+  "style_version": "style-v1",
+  "canvas": [64, 64],
+  "perspective": "side",
+  "palette_id": "guard-v1",
+  "alpha_policy": "binary",
+  "pivot_px": [32, 58],
+  "directions": ["east", "west"],
+  "states": {
+    "idle":   {"frames": 4, "ms": 150, "loop": true},
+    "walk":   {"frames": 8, "ms": 100, "loop": true},
+    "run":    {"frames": 8, "ms": 75, "loop": true},
+    "attack": {"frames": 6, "ms": 80, "loop": false},
+    "hit":    {"frames": 3, "ms": 90, "loop": false},
+    "death":  {"frames": 6, "ms": 120, "loop": false}
+  },
+  "events": [{"state": "attack", "time_ms": 240,
+              "event": "impact"}],
+  "approval_required": true
+}
 \end{minted}
+A production schema additionally constrains bounds, integer ranges,
+unique IDs and state-specific event times; validate cross-field
+invariants in code. Store attachments, hitboxes, hurtboxes and
+per-frame bounds in a separate authored collision record.
+A generation manifest stores provider, model revision, reference
+digests, prompt and negative prompt, seed when supported, sampler,
+scheduler, adapter hashes, dimensions, workflow version, dependency
+lock, runtime/device, provider job ID, timestamps, rights reference,
+output SHA-256, transformations and approval. Record missing provider
+fields explicitly rather than inventing values.
 
-\subsection{Quality Assurance Automation}
+\subsection{Reproducibility levels}
+Level 1 preserves original bytes and provenance; level 2 allows
+re-execution in a pinned environment within documented tolerance;
+level 3 demonstrates bitwise equality on a specified execution profile.
+A seed by itself is not an environment specification. Diffusers
+documents explicit random generators and deterministic settings
+\cite{seed}. GPU kernels, library changes and hosted model updates
+can invalidate exact reproduction. Preserve the accepted original
+even if the provider advertises seeded generation. Deterministic
+post-processing means pinned tools and identical inputs, not an
+unqualified promise across all platforms.
 
-\subsubsection{Automated Sprite Validation}
-
-\begin{minted}[caption={Comprehensive sprite validation}]{Python}
+\section{Implementation patterns}
+The following Python is a limited, illustrative reference for local
+structural validation; it requires Pillow and has not been executed
+against the repository in this revision. Never accept a provider's
+declared dimensions in place of decoding the actual file.
+\begin{minted}{python}
 from PIL import Image
-import numpy as np
+from pathlib import Path
+import hashlib
 
-class SpriteValidator:
-    def __init__(self, specs: dict):
-        self.specs = specs
+def validate_sprite(path, width, height, palette):
+    p = Path(path)
+    if p.stat().st_size > 8_000_000:
+        raise ValueError("file too large")
+    if not (0 < width <= 4096 and 0 < height <= 4096):
+        raise ValueError("invalid specification")
+    with Image.open(p, formats=["PNG"]) as im:
+        if im.size != (width, height):
+            raise ValueError("wrong canvas")
+        if getattr(im, "n_frames", 1) != 1:
+            raise ValueError("unexpected animation")
+        im.verify()
+    with Image.open(p, formats=["PNG"]) as im:
+        rgba = im.convert("RGBA")
+        if any(a not in (0, 255)
+               for r, g, b, a in rgba.getdata()):
+            raise ValueError("nonbinary alpha")
+        visible = {(r, g, b)
+                   for r, g, b, a in rgba.getdata() if a}
+        if not visible or not visible <= palette:
+            raise ValueError("empty sprite or palette violation")
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+\end{minted}
+In production, open a quarantined immutable byte stream once to
+avoid a path substitution race; enforce decoded pixel and memory
+budgets in a sandbox. Pillow version, profile, palette and tolerance
+must be pinned. Detect partial alpha separately from opaque blended
+colors. A visual reviewer determines whether edge treatment is
+intentional. Test opaque, transparent, partially transparent,
+corrupt, oversized, all-empty and off-palette fixtures.
 
-    def validate(self, image_path: str) -> dict:
-        """Validate sprite against specifications"""
-        img = Image.open(image_path)
-        results = {"valid": True, "errors": [], "warnings": []}
-
-        # Check resolution
-        if img.size != tuple(self.specs['target_resolution']):
-            results["errors"].append(
-                f"Resolution {img.size} != {self.specs['target_resolution']}"
-            )
-            results["valid"] = False
-
-        # Check color count for pixel art
-        if self.specs.get('max_colors'):
-            colors = len(set(img.getdata()))
-            if colors > self.specs['max_colors']:
-                results["warnings"].append(
-                    f"Colors: {colors} > {self.specs['max_colors']}"
-                )
-
-        # Check for anti-aliasing in pixel art
-        if self.specs.get('no_antialiasing') and img.mode == 'RGBA':
-            alpha = np.array(img)[:, :, 3]
-            unique_alphas = len(np.unique(alpha))
-            if unique_alphas > 2:  # Should only be 0 or 255
-                results["errors"].append("Anti-aliasing detected")
-                results["valid"] = False
-
-        return results
-
-# Usage
-validator = SpriteValidator({
-    'target_resolution': [64, 64],
-    'max_colors': 16,
-    'no_antialiasing': True
-})
-
-result = validator.validate("output/goblin_01.png")
-if result["valid"]:
-    print("[OK] Sprite passed validation")
+Provider pseudocode:
+\begin{minted}{text}
+authorize(request, policy)
+reserve_budget(request.maximum_cost)
+job = submit_once(request, supported_idempotency_key)
+while job is not terminal and deadline not reached:
+    poll_with_backoff(job)
+reconcile_bill_and_release_reservation(job)
+if job succeeded:
+    store_quarantined_bytes_and_manifest(job)
 else:
-    print("[FAIL] Validation failed:")
-    for error in result["errors"]:
-        print(f"  - {error}")
+    record_failure_and_stop()
 \end{minted}
+Use separate submit and poll timeouts. Honor rate-limit hints within
+a deadline. Redact credentials and sensitive prompts from operational
+logs. Restrict network egress and provider hosts. Mock success,
+429, transient failure, timeout, duplicate job and invalid response
+in integration tests. Do not automatically commit every generation.
 
-\section{Advanced Techniques}
+\section{Sprite sheets, atlases and rendering}
+For a sheet of $C$ columns and $R$ rows, cell dimensions $w,h$,
+intercell gaps $g_x,g_y$, and outer margins $m_x,m_y$:
+\[
+W=Cw+(C-1)g_x+2m_x,\quad
+H=Rh+(R-1)g_y+2m_y.
+\]
+Frame index $i$ in row-major order has column $i\bmod C$ and row
+$\lfloor i/C\rfloor$. Its origin is
+\[
+x_i=m_x+(i\bmod C)(w+g_x),\quad
+y_i=m_y+\lfloor i/C\rfloor(h+g_y).
+\]
+For eight 64-pixel frames in four columns and two rows with no gaps,
+the sheet is $256$ by $128$ pixels. With two-pixel gaps and margins,
+it is $266$ by $134$. Uncompressed RGBA8 memory for the first sheet
+is $256\cdot128\cdot4=131072$ bytes, or 128 KiB.
+An ideal complete mip chain approaches four thirds of base memory
+for a large square texture; actual allocation depends on format,
+alignment and compression block dimensions.
 
-\subsection{LoRA Training for Style Consistency}
+Use an explicit frame count; padding cells are not frames. Uniform
+sheets simplify slicing; irregular atlases improve packing at the
+expense of metadata and trim reconstruction. A deterministic packer
+sorts by stable keys and specifies rotation policy. Extrude boundary
+texels into padding for filtered atlases and verify mip-level
+bleeding; padding alone is not universally sufficient. For native
+pixel art use nearest filtering and integer scale where appropriate;
+for HD select filtering and compression by visual and memory tests.
+Batching depends on compatible texture, material, blend state,
+ordering and engine behavior, not merely atlas count.
 
-Training a custom LoRA (Low-Rank Adaptation) model ensures all generated sprites match your exact visual style.
+Convert a pixel rectangle to normalized texture coordinates using
+atlas dimensions, with any origin conversion performed exactly once.
+Test asymmetric sprites to detect inversion. Keep pivot relative
+to the original untrimmed canvas, and restore trim offsets at draw
+time.
 
-\subsubsection{When to Train a LoRA}
+\section{Animation and engine integration}
+For frame durations $d_i$ in milliseconds, total clip duration is
+$T=\sum_i d_i$. An eight-frame walk at 100 ms per frame takes 800 ms.
+For a loop evaluate elapsed time modulo $T$ and select the interval
+whose cumulative bounds contain that time. A nonlooping clip clamps
+at its final frame. Advance simulation on its own fixed tick; do
+not rely on a render frame being presented to trigger an attack.
+Dispatch authoritative events once when the simulation crosses their
+timestamp, including when multiple frame boundaries are skipped.
+Handle wrap, cancellation, blending and state transition explicitly.
 
-\begin{itemize}
-    \item You have 20-50 reference images in your target style
-    \item You need 100+ sprites with perfect consistency
-    \item Base models don't capture your specific aesthetic
-    \item You want programmatic control over style application
-\end{itemize}
+In a custom C/C++ engine parse validated manifest data at build time
+or load it with range checks. Keep stable animation IDs and texture
+handles, normalized regions, untrimmed pivots and duration arrays.
+Use the simulation state to select clip and direction; the renderer
+samples elapsed time and draws the selected region. Store collision
+shapes and damage events independently of visual inference.
 
-\subsubsection{Training Workflow}
+For Godot 4, populate SpriteFrames for AnimatedSprite2D, assign named
+animations and frame textures, and check pixel snap and centering
+settings \cite{godot}. For Unity, use the target version's documented
+sprite importer, slice regions, set consistent pixels per unit and
+pivots, create clips and configure atlas packing; validate these
+settings against the installed engine version before claiming an
+integration. For Unreal Engine 5.9 Paper 2D, import sprites and
+construct Flipbooks from the ordered sprites \cite{epic}. Test
+transitions, attachment offsets and collision events in each actual
+runtime; the examples are integration plans, not executed engine tests.
 
-\begin{minted}[caption={LoRA training process}]{bash}
-# Step 1: Prepare training dataset
-python scripts/prepare_dataset.py \
-  --input reference_images/ \
-  --output training_data/ \
-  --resolution 512
+\section{Quality gates and evaluation}
+Define hard failures independently of soft review signals.
+Hard failures include invalid file type, malformed image, incorrect
+canvas or frame count, missing manifest fields, invalid bounds,
+palette or alpha policy violation, absent rights record and invalid
+approval hash. Check duplicates and near-empty frames against
+animation intent; idle holds may be legitimate.
 
-# Step 2: Train LoRA
-python train_network.py \
-  --pretrained_model="runwayml/stable-diffusion-v1-5" \
-  --train_data_dir="training_data/" \
-  --output_name="game_style_v1" \
-  --network_dim=32 \
-  --learning_rate=1e-4 \
-  --max_train_steps=3000
+Soft signals include silhouette distance, palette drift, reference
+embedding similarity, masked perceptual distance, optical-flow
+residuals and loop closure. Calibrate them per asset category with
+human-labeled positives and negatives. Pixel comparison penalizes
+legitimate motion; an embedding can overlook a changed weapon;
+flow fails under occlusion. No single signal is sufficient.
 
-# Step 3: Test the trained LoRA
-python test_lora.py \
-  --lora_path models/game_style_v1.safetensors \
-  --test_prompts prompts/test_set.txt
-\end{minted}
+Use a rubric with scores 0 (reject), 1 (requires edit), 2 (accept)
+for identity, readability, style, timing, contact and runtime fit.
+Require all mandatory structural checks and a human decision.
+Route rejected candidates to deterministic cleanup, targeted editing,
+or a new generation request with an explicit reason. Preserve
+rejection evidence and prevent retry loops from consuming unlimited
+budget. Approve by exact digest and review policy version.
 
-\subsection{Version Control Integration}
+\subsection{Benchmark protocol (not executed)}
+Compare a conventional authoring baseline, specialized sprite
+generation, reference-conditioned general image generation and a
+rigged or 3D-rendered alternative. Use the same approved reference
+set and acceptance rubric. Workloads: 32-pixel icon, 64-pixel
+directional character, eight-frame walk, attack in multiple
+directions, painterly HD character, seamless terrain set,
+inventory icons, effect sequence and multi-character consistency.
+Hold out characters and poses; avoid leaking test images into
+training. Predefine at least ten requests per workload as a proposed
+pilot, repeat across seeds, log failures and report uncertainty.
+Report latency distributions, candidate count, accepted count,
+first-pass approval, manual correction minutes, billed cost,
+peak GPU memory where measurable, and reasons for rejection.
+Compare results at the same acceptance threshold.
+No benchmark results are available. Vendor statements and preprint
+metrics are not substitutes for the project's own measurements.
 
-\begin{minted}[caption={Git workflow for sprite assets}]{bash}
-#!/bin/bash
-# commit_sprites.sh - Automated git workflow
+\section{Governance and security}
+Check model-weight license, software license, hosted terms, source
+dataset permissions, reference rights, output usage, training reuse
+and attribution separately. Stability AI's Core Model FAQ describes
+a revenue threshold of one million US dollars; check registration,
+the precise model and operative terms \cite{stability}. Midjourney
+terms restrict automation, and reference-image permissions remain
+the uploader's responsibility \cite{mjterms,mjref}. Never infer
+cross-provider training permission from commercial output rights.
+Record contract version, territory, plan, use restrictions and
+rights reviewer; obtain legal review when necessary. Copyrightability
+and contractual rights are different questions.
 
-BATCH_NAME=$1
+Steamworks distinguishes pre-generated AI content consumed by
+players from live-generated content and requires relevant disclosures;
+live generation also requires describing guardrails \cite{steam}.
+Recheck distribution rules at release. Maintain a disclosure
+inventory tied to the shipped manifest, not just a list of tools.
 
-# Stage new sprites
-git add assets/sprites/*.png
-git add assets/metadata/*.json
+Treat downloaded weights, custom nodes, scripts and images as
+untrusted. Prefer verified hashes and safe serialization where
+available, isolated execution, pinned dependencies and restricted
+egress. Never execute provider-supplied commands as instructions.
+Use separate credentials, no secrets in prompts or Git, short-lived
+tokens where supported and controlled retention of unreleased art.
+Limit compressed and decoded size; quarantine corrupted artifacts.
+Protect provenance and confidential reference files from public
+repository publication.
 
-# Generate commit message with statistics
-COMMIT_MSG="Add sprite batch: $BATCH_NAME
+\section{Economics and technology selection}
+Separate license eligibility from electricity, hardware, labor and
+operations. Let $N$ be requested accepted assets, $p$ the expected
+acceptance probability, $c$ candidate generation cost and $r$
+review cost per candidate. An illustrative independent-trial model
+gives expected candidate count $N/p$. With fixed cost $F$ and
+accepted-asset remediation cost $m$:
+\[
+C=F+\frac{N(c+r)}{p}+Nm,\qquad C_{\rm asset}=C/N.
+\]
+Use measured acceptance and separate animation and single-frame
+workloads. If acceptance is zero, cost per accepted asset is
+undefined. Correlated failures can invalidate the independent
+trial assumption. Local energy cost is device wall power in kW
+times active hours times electricity rate; include idle time,
+storage, maintenance and depreciation. Break-even time is
+incremental hardware cost divided by positive monthly savings;
+if savings are nonpositive there is no finite break-even.
 
-Generated: $(git diff --cached --name-only | wc -l) files
-Timestamp: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
-Pipeline version: 1.0.0"
+For a hypothetical 100 accepted assets, $p=0.5$, candidate cost
+\$0.10, review \$0.40, remediation \$1.00 and fixed costs \$30,
+the modeled total is \$230, or \$2.30 per accepted asset.
+At $p=0.25$ the same assumptions yield \$330. These are not observed
+prices, acceptance rates or performance figures. At 10, 100 and
+1000 accepted assets, the fixed costs amortize differently; use
+measured costs before committing to a stack.
 
-# Commit
-git commit -m "$COMMIT_MSG"
+As of 4 December 2026 the Midjourney Standard plan is documented
+at \$30 billed monthly or \$288 paid annually (equivalent to
+\$24 per month), before tax \cite{mjprice}. The OpenAI image guide
+describes model- and token-dependent costs, so estimate each request
+from model, size, input and output usage rather than a universal
+price per image \cite{openai}. Do not retain the old fixed \$59
+starter stack or historical full-stack estimate as current prices.
+Specialized service prices and live plan eligibility need separate
+verification before purchase.
 
-# Tag if release batch
-if [[ $BATCH_NAME == *"release"* ]]; then
-    git tag -a "sprites-$BATCH_NAME" -m "Release: $BATCH_NAME"
-fi
+\subsection{Decision matrix and recommendations}
+\begin{description}
+\item[Local-first] Use compatible open-weight inference and a pinned
+  workflow, with a conventional editor and deterministic packer.
+  Strong local control; license, memory and integration are gates.
+\item[Cloud-first] Use a documented sprite API and approved general
+  image editor. Lower infrastructure ownership; recurring fees,
+  confidentiality, model drift and terms are gates.
+\item[Hybrid] Use hosted concept exploration when allowed, then
+  canonical references, local post-processing and an approved
+  animation route. More adapters, but reduced dependence on one
+  vendor.
+\item[Pixel art] Compare native-resolution generation plus artist
+  cleanup against conventional drawing; use exact palette and grid
+  rules. Do not pay for redundant products before a pilot.
+\item[HD and character-heavy RPG] Compare reference editing and
+  reusable layered or rigged characters, measuring costume and
+  direction consistency and manual correction.
+\item[Custom engine or high volume] Prioritize stable contracts,
+  offline import and repeatable validation; move high-volume work
+  to the lowest measured cost per accepted asset consistent with
+  rights, quality and operational constraints.
+\end{description}
+For selection, reject any option failing rights, confidentiality,
+export or automation requirements. Score surviving options against
+the same pilot: identity, temporal quality, palette fidelity,
+control, latency, cost and maintenance. Vary the relative weights
+for different projects; report rankings only after collecting data.
+No numeric ranking is justified without the benchmark.
 
-echo "Batch committed successfully"
-\end{minted}
+\section{Lifecycle, CI/CD and adoption}
+States are Requested, Generated, Validated, Reviewed, Approved,
+Packaged, Published, Integrated and Deprecated. Failed validation
+or rejected review goes to a separate remediation queue; approved
+bytes cannot be edited in place. A rights revocation quarantines
+the bundle and triggers rollback. Keep approved assets immutable;
+publish a new version rather than replacing the historical bytes.
 
-\section{Cost Optimization Strategies}
+Use pull requests for specification, code and manifest changes.
+Ordinary PR checks use deterministic fixtures, schema validation,
+integrity checks, provenance checks and engine import smoke tests.
+Run expensive generation in an explicitly authorized job with
+budgets and restricted credentials. Keep raw candidates in a
+retention-limited artifact store. Git LFS or an external immutable
+store can hold large approved binaries; validate storage quotas and
+retention first. A release manifest pins hashes and tool versions.
+Rollback selects the prior verified bundle.
 
-\subsection{Phased Tool Activation}
+Adopt in phases: establish one style and rights-cleared character;
+produce a complete vertical slice with idle, walk and attack;
+verify the runtime import and timing; benchmark alternatives;
+automate the approved route; then scale to the cast and tiles.
+Gate each phase on acceptance evidence rather than a calendar
+promise.
 
-Don't keep all subscriptions active simultaneously. Activate tools based on current development phase:
-
-\begin{table}[H]
-\centering
-\begin{tabular}{lp{7cm}r}
-\toprule
-\textbf{Phase} & \textbf{Active Tools} & \textbf{Cost} \\
-\midrule
-Concept (Month 1-2) & Midjourney, SD, ChatGPT & \$44/mo \\
-Production (Month 3-6) & Ludo, SD, ChatGPT & \$35/mo \\
-Polish (Month 7) & All tools & \$120/mo \\
-Maintenance & SD, ChatGPT & \$20/mo \\
-\midrule
-\textbf{Average} & & \textbf{\$55/mo} \\
-\bottomrule
-\end{tabular}
-\caption{Phased tool usage reduces average costs}
-\end{table}
-
-\subsection{Self-Hosting Economics}
-
-\begin{table}[H]
-\centering
-\begin{tabular}{lrrr}
-\toprule
-\textbf{Option} & \textbf{Initial} & \textbf{Monthly} & \textbf{Break-Even} \\
-\midrule
-RTX 3060 (12GB) & \$350 & \$0 & 6 months \\
-RTX 4070 (12GB) & \$550 & \$0 & 9 months \\
-Cloud GPU & \$0 & \$60 & N/A \\
-API Usage & \$0 & \$40-100 & N/A \\
-\bottomrule
-\end{tabular}
-\caption{Self-hosting vs cloud economics}
-\end{table}
-
-\textbf{Recommendation:} If project timeline exceeds 6 months, invest in local GPU.
-
-\section{Implementation Checklist}
-
-\subsection{Week 1: Foundation}
-
-\begin{itemize}[label=$\square$]
-    \item Sign up for Midjourney and ChatGPT Plus
-    \item Generate 50-100 concept images exploring styles
-    \item Install Stable Diffusion (ComfyUI recommended)
-    \item Create style guide with top 20 references
-    \item Test style reproduction in Stable Diffusion
-\end{itemize}
-
-\subsection{Week 2: Single Character Pipeline}
-
-\begin{itemize}[label=$\square$]
-    \item Sign up for Ludo.ai Indie plan
-    \item Generate first character with complete animations
-    \item Set up Git repository for assets
-    \item Write validation script
-    \item Test sprite in game engine
-    \item Document workflow in readme
-\end{itemize}
-
-\subsection{Week 3-4: Scale and Automate}
-
-\begin{itemize}[label=$\square$]
-    \item Train custom LoRA on approved sprites
-    \item Write batch generation scripts
-    \item Set up CI/CD for validation
-    \item Generate 5-10 enemy types
-    \item Refine prompt library
-    \item Implement backup strategy
-\end{itemize}
-
-\section{Case Studies}
-
-\subsection{Pixel Art Roguelike}
-
-\textbf{Specifications:}
-\begin{itemize}
-    \item 16-bit pixel art, 64×64 sprites
-    \item 30 enemy types, 5 characters, 200+ items
-    \item 6-month timeline, \$500 art budget
-\end{itemize}
-
-\textbf{Tools Used:} Stable Diffusion (RTX 3060), Pixela AI, Midjourney (2 months), ChatGPT Plus
-
-\textbf{Results:}
-\begin{itemize}
-    \item \textbf{Total cost:} \$430 (\$350 GPU + \$80 subscriptions)
-    \item \textbf{Assets:} 847 sprites generated
-    \item \textbf{Time saved:} 200+ hours vs manual creation
-    \item \textbf{Consistency:} 92\% first-pass approval rate
-\end{itemize}
-
-\subsection{HD Character-Heavy RPG}
-
-\textbf{Specifications:}
-\begin{itemize}
-    \item Painterly HD sprites, 512×512 resolution
-    \item 8 main characters, 15 costumes each, 50 NPCs
-    \item 12-month timeline, \$1,200 budget
-\end{itemize}
-
-\textbf{Tools Used:} SD (RTX 4070), Neta.art, Midjourney, Ludo.ai Pro, Leonardo.ai, ChatGPT
-
-\textbf{Results:}
-\begin{itemize}
-    \item \textbf{Total cost:} \$1,188
-    \item \textbf{Assets:} 2,300+ character sprites
-    \item \textbf{Consistency:} Characters recognizable across all costumes
-    \item \textbf{Bonus:} Pipeline reused for marketing materials
-\end{itemize}
-
-\section{Troubleshooting Common Issues}
-
-\begin{table}[H]
-\centering
-\begin{tabular}{p{4.5cm}p{5cm}p{4cm}}
-\toprule
-\textbf{Problem} & \textbf{Cause} & \textbf{Solution} \\
-\midrule
-Inconsistent style & Random variation & Train LoRA, use references \\
-Blurry outputs & Too many steps & Reduce to 20-30 steps \\
-Wrong resolution & Prompt confusion & Specify dimensions explicitly \\
-Anti-aliasing artifacts & Wrong model & Use pixel art tools \\
-Deformed anatomy & Complex prompt & Simplify, use ControlNet \\
-Color drift & No palette control & Post-process quantization \\
-\bottomrule
-\end{tabular}
-\caption{Common issues and solutions}
-\end{table}
-
-\section{Future-Proofing}
-
-\subsection{Maintaining Flexibility}
-
-Design your pipeline to adapt to new tools:
-
-\begin{minted}[caption={Tool abstraction for future flexibility}]{Python}
-from abc import ABC, abstractmethod
-from PIL import Image
-
-class SpriteGenerator(ABC):
-    """Abstract base for any sprite generation tool"""
-
-    @abstractmethod
-    def generate(self, prompt: str) -> Image:
-        pass
-
-class StableDiffusionGenerator(SpriteGenerator):
-    def generate(self, prompt: str) -> Image:
-        # SD-specific implementation
-        pass
-
-class FutureAIGenerator(SpriteGenerator):
-    def generate(self, prompt: str) -> Image:
-        # New tool can be plugged in easily
-        pass
-
-# Pipeline doesn't care which generator is used
-class Pipeline:
-    def __init__(self, generator: SpriteGenerator):
-        self.generator = generator
-
-    def create_character(self, spec):
-        return self.generator.generate(spec.prompt)
-\end{minted}
-
-\subsection{Archive Strategy}
-
-\begin{itemize}
-    \item \textbf{Archive everything:} Prompts, parameters, outputs
-    \item \textbf{Document workflows:} Future you will thank you
-    \item \textbf{Version prompts:} Prompt library is valuable as code
-    \item \textbf{Export portable formats:} Avoid proprietary lock-in
-\end{itemize}
-
-\section{Conclusion}
-
-AI-assisted sprite generation represents a paradigm shift for indie game development. By thoughtfully combining tools like Stable Diffusion, Midjourney, and Ludo.ai, solo developers can achieve visual quality previously requiring large teams.
-
-\subsection{Key Takeaways}
-
-\begin{enumerate}
-    \item \textbf{Start minimal:} Midjourney + SD + ChatGPT covers basics
-    \item \textbf{Prove value:} Generate one complete character first
-    \item \textbf{Automate aggressively:} Scripts and validation from day one
-    \item \textbf{Maintain flexibility:} Design for tool evolution
-    \item \textbf{Budget strategically:} Phase subscriptions with development
-    \item \textbf{Quality first:} Automated QA prevents compound issues
-\end{enumerate}
-
-\begin{tipbox}
-\textbf{Recommended Starting Point (\$59/month):}
-\begin{enumerate}
-    \item RTX 3060 GPU (\$350 one-time)
-    \item Midjourney Standard (\$24/mo)
-    \item Ludo.ai Indie (\$15/mo)
-    \item ChatGPT Plus (\$20/mo)
-\end{enumerate}
-
-This stack covers concept, production, and automation with room to expand.
-\end{tipbox}
-
-\vspace{2em}
-
-The tools are ready. The pipeline is designed. Now create something amazing.
+\section{Limitations and open work}
+This draft does not establish a comprehensive market inventory,
+independent benchmark results, complete current provider pricing,
+or legal clearance. Research not yet verified includes remaining
+legacy products, current video-model contracts, Adobe and Google
+model comparisons, Unity version-specific import details, and
+specialized palette research. The architecture and examples are
+proposed; no live generation, engine import, or repository-wide
+test is asserted. See the companion research audit for scope and
+acceptance gaps.
 
 \appendix
+\section{Operational checklist}
+Confirm source rights, model revision, request budget, approved
+references, and the target profile. Validate candidate bytes,
+dimensions, alpha and palette; inspect identity, frame timing,
+loop seams, pivot and contact. Approve exact digests, package
+deterministically, validate import, archive the manifest and
+confirm rollback. Revalidate every provider or model upgrade with
+the held-out benchmark.
 
-\section{Appendix A: Quick Reference}
+\section{Glossary and revision history}
+An adapter translates a stable domain contract to a provider.
+A candidate is unapproved generated or edited content. A manifest
+binds identity, geometry and provenance to artifacts. An atlas
+packs textures into a shared image. A pivot is the sprite's
+placement reference. FLIP is a perceptual image-difference metric.
+Version 2.0 contained tool-oriented working notes; version 3.0
+draft replaces unsupported measurements with an evidence register,
+proposed architecture and test protocol. Research cutoff:
+4 December 2026.
+\begin{thebibliography}{99}
+\bibitem{openai} OpenAI. \emph{Image generation API guide}. \url{https://developers.openai.com/api/docs/guides/image-generation}. Accessed 2026-12-04. Scope: GPT Image 2.6; output options and pricing; not a sprite benchmark.
 
-\subsection{Tool Cost Summary}
+\bibitem{oaapi} OpenAI. \emph{Images API: create image}. \url{https://developers.openai.com/api/reference/python/resources/images/methods/generate}. Accessed 2026-12-04. Scope: DALL-E retirement and model-specific request parameters.
 
-\begin{table}[H]
-\centering
-\begin{tabular}{llr}
-\toprule
-\textbf{Tool} & \textbf{Best For} & \textbf{Monthly Cost} \\
-\midrule
-Stable Diffusion & Bulk generation, control & \$0 \\
-Midjourney & Concept art, quality & \$24+ \\
-Ludo.ai & Animation sprites & \$15+ \\
-Neta.art & Character consistency & \$0 (currently) \\
-Pixela AI & Pixel art & \$8+ \\
-PixelLab.ai & Pixel art control & \$12+ \\
-Leonardo.ai & Variety, refinement & \$10+ \\
-RunwayML & Video, trailers & \$12+ \\
-ChatGPT Plus & Automation, DALL-E & \$20 \\
-\bottomrule
-\end{tabular}
-\caption{Tool pricing quick reference}
-\end{table}
+\bibitem{bfl} Black Forest Labs. \emph{Model catalog}. \url{https://bfl.ai/models/}. Accessed 2026-12-04. Scope: FLUX 3.1 Image and FLUX 3 Image Klein; provider descriptions, not independent evaluations.
 
-\subsection{Prompt Templates}
+\bibitem{flux2} Black Forest Labs. \emph{FLUX.2 reference implementation}. \url{https://github.com/black-forest-labs/flux2}. Accessed 2026-12-04. Scope: Model variants and separate licenses.
 
-\begin{minted}[caption={Reusable prompt patterns}]{text}
-Character Idle:
-"{character} {description}, standing idle, {style},
-{perspective}, neutral expression, game sprite"
+\bibitem{stability} Stability AI. \emph{Licensing FAQ}. \url{https://stability.ai/license}. Accessed 2026-12-04. Scope: Core model eligibility; verify actual license text before release.
 
-Character Walk:
-"{character} {description}, walking animation, {style},
-{perspective}, frame {n} of 8"
+\bibitem{mjref} Midjourney. \emph{Omni Reference}. \url{https://docs.midjourney.com/hc/en-us/articles/36285124473997-Omni-Reference}. Accessed 2026-12-04. Scope: Version 7-specific reference control; fine details may change.
 
-Enemy Variant:
-"{enemy_type}, {variant}, {style}, {perspective},
-menacing, game enemy sprite"
+\bibitem{mjterms} Midjourney. \emph{Terms of Service}. \url{https://docs.midjourney.com/hc/en-us/articles/32083055291277-Terms-of-Service}. Accessed 2026-12-04. Scope: Automation restrictions.
 
-Item/Pickup:
-"{item_name}, {style}, icon view, clean background,
-game item sprite"
-\end{minted}
+\bibitem{mjprice} Midjourney. \emph{Comparing Midjourney Plans}. \url{https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans}. Accessed 2026-12-04. Scope: Monthly versus annual billing.
 
-\section{Appendix B: Additional Resources}
+\bibitem{ip} Hugging Face. \emph{Diffusers IP-Adapter guide}. \url{https://huggingface.co/docs/diffusers/using-diffusers/ip_adapter}. Accessed 2026-12-04. Scope: Reference conditioning and compatible adapters.
 
-\subsection{Documentation \& Communities}
+\bibitem{seed} Hugging Face. \emph{Diffusers reproducibility guide}. \url{https://huggingface.co/docs/diffusers/using-diffusers/reusing_seeds}. Accessed 2026-12-04. Scope: Random generator control; environment sensitivity.
 
-\begin{itemize}
-    \item Stable Diffusion Wiki: \url{https://github.com/Stability-AI/stablediffusion/wiki}
-    \item Prompt Engineering Guide: \url{https://github.com/dair-ai/Prompt-Engineering-Guide}
-    \item r/StableDiffusion: Active community for techniques
-    \item r/gamedev: General game development discussions
-    \item Tool-specific Discord servers for support
-\end{itemize}
+\bibitem{pixel} PixelLab. \emph{Animate with text (Pro)}. \url{https://www.pixellab.ai/docs/tools/animate-with-text-pro}. Accessed 2026-12-04. Scope: Frame counts, resolution bands, background options.
 
-\subsection{Recommended Reading}
+\bibitem{ludo} Ludo.ai. \emph{Sprite generator documentation}. \url{https://ludo.ai/docs/sprite-generator}. Accessed 2026-12-04. Scope: Motion transfer, animation, directional views.
 
-\begin{itemize}
-    \item LoRA Training: Kohya\_ss documentation
-    \item ComfyUI Workflows: Community examples
-    \item Game Art Pipeline: Gamedeveloper.com articles
-    \item Pixel Art Theory: Pixel Logic book/tutorials
-\end{itemize}
+\bibitem{ludoapi} Ludo.ai. \emph{Game asset generation documentation}. \url{https://ludo.ai/docs/game-asset-generation}. Accessed 2026-12-04. Scope: API/MCP eligibility, exports; vendor rights summary not legal opinion.
 
-\section{Document Version}
+\bibitem{godot} Godot Engine. \emph{AnimatedSprite2D (stable documentation)}. \url{https://docs.godotengine.org/en/stable/classes/class_animatedsprite2d.html}. Accessed 2026-12-04. Scope: SpriteFrames resource and pixel alignment.
 
-\begin{table}[H]
-\centering
-\begin{tabular}{lll}
-\toprule
-\textbf{Version} & \textbf{Date} & \textbf{Changes} \\
-\midrule
-1.0.0 & Original & Initial working notes \\
-2.0.0 & \today & Comprehensive technical enhancement \\
-\bottomrule
-\end{tabular}
-\end{table}
+\bibitem{epic} Epic Games. \emph{Paper 2D Flipbooks (UE 5.9)}. \url{https://dev.epicgames.com/documentation/unreal-engine/paper-2d-flipbooks-in-unreal-engine?lang=en-US}. Accessed 2026-12-04. Scope: Flipbook import workflow.
 
-\vfill
+\bibitem{steam} Valve. \emph{Steamworks Content Survey}. \url{https://partner.steamgames.com/doc/gettingstarted/contentsurvey}. Accessed 2026-12-04. Scope: Pre-generated and live-generated content disclosure.
 
-\begin{center}
-\rule{0.5\textwidth}{0.4pt}
+\bibitem{interp} Kenneth Alonso and Gustavo Patow. \emph{Low-Cost Deep Learning for Automated Keyframe Interpolation in Sprite Animation}. \url{https://arxiv.org/abs/2610.16423}. Accessed 2026-12-04. Scope: October 12, 2026 preprint; small test set, not independent validation.
 
-\textit{This document is a living guide. Update it as your pipeline evolves and you discover new optimizations.}
-
-\rule{0.5\textwidth}{0.4pt}
-\end{center}
-
+\bibitem{direction} Kenneth Alonso and Gustavo Patow. \emph{Neural Controlled Directional Frame Generation for Sprite Animation}. \url{https://arxiv.org/abs/2610.27253}. Accessed 2026-12-04. Scope: October 19, 2026 preprint; temporal direction, not camera direction.
+\end{thebibliography}
 \end{document}
-
-
-
