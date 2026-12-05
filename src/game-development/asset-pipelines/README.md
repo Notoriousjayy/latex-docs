@@ -9,6 +9,8 @@ Source files for **asset pipelines** within the **game development** domain. Thi
 | [`ai-assisted-sprite-generation-pipeline.tex`](ai-assisted-sprite-generation-pipeline.tex) | LaTeX source |
 | [`ai-driven-3d-model-generation-technical-games.tex`](ai-driven-3d-model-generation-technical-games.tex) | LaTeX source |
 
+The 3D asset-generation guide (version 3.0, draft for technical review) includes a historical claim audit, primary-source register, recent research, vendor-neutral pipeline architecture, asset acceptance criteria, and proposed benchmark protocol. It does not report executed GPU or paid API experiments.
+
 ## Sprite pipeline revision
 
 - [Research and claim audit](ai-assisted-sprite-generation-pipeline-research-audit.md) (draft, verification gaps recorded).
