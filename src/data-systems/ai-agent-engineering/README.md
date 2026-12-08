@@ -4,6 +4,8 @@ A developer-focused, source-controlled course on building secure, reliable, and 
 
 ## Start here
 
+- [Open-Source AI Coding Assistants and Autonomous Software Engineering Agents: Technical Evaluation](technical-documents/open-source-ai-coding-agents-technical-evaluation.tex) — security-first comparison of OpenCode, Cline, Aider, OpenHands, Goose, Tabby, and Kilo Code, including licensing, model routes, isolation, threat modeling, benchmark design and GitHub deployment controls.
+
 - [Engineering Software with AI Coding Agents](technical-documents/engineering-software-with-ai-coding-agents/README.md) — Codex and Claude Code across the SDLC, harness extensions, verification, isolation, security, and enterprise governance.
 
 - [AI Agent Workflow and Orchestration Patterns](technical-documents/ai-agent-workflow-orchestration-patterns-guide.tex) — comprehensive architecture comparison of sequential chains, parallel workers, routers, ReAct loops, planners, supervisors, peer agents, evaluators and approval gates; includes twelve editable TikZ diagrams, Python examples, security and testing criteria.
