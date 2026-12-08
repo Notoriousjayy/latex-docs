@@ -1241,7 +1241,7 @@
 - [ch22 optical network security cornell notes](../src/cornell-notes/security/cybersecurity-reference/platform-network-and-iot/ch22-optical-network-security-cornell-notes.tex) — cybersecurity reference/platform network and iot · **provisional**
 - [ch23 optical wireless security cornell notes](../src/cornell-notes/security/cybersecurity-reference/platform-network-and-iot/ch23-optical-wireless-security-cornell-notes.tex) — cybersecurity reference/platform network and iot · **provisional**
 
-## technical-reference (754)
+## technical-reference (755)
 
 - [lab 01 boundary and stakeholder discovery](../src/architecture/c4-model/documentation-suite/labs/lab-01-boundary-and-stakeholder-discovery.tex) — c4-model/documentation-suite/labs · **provisional**
 - [lab 02 context model in plantuml](../src/architecture/c4-model/documentation-suite/labs/lab-02-context-model-in-plantuml.tex) — c4-model/documentation-suite/labs · **provisional**
@@ -1599,6 +1599,7 @@
 - [OpenAI Codex Integration with GitHub Copilot](../src/data-systems/ai-agent-engineering/technical-documents/codex-github-copilot-integration-guide.tex) — ai-agent-engineering/technical-documents · **reviewed**
 - [Custom Harness Engineering for AI Coding Agents: Architecture, Design Patterns, Context Management, Verification Loops, and Enterprise Implementation with Claude Code and Codex](../src/data-systems/ai-agent-engineering/technical-documents/custom-harness-engineering-guide.tex) — ai-agent-engineering/technical-documents · **reviewed**
 - [Engineering Software with AI Coding Agents: Codex, Claude Code, Agent Harnesses, and Autonomous Software Development Workflows](../src/data-systems/ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/engineering-software-with-ai-coding-agents.tex) — ai-agent-engineering/technical-documents · **reviewed**
+- [Open-Source AI Coding Assistants and Autonomous Software Engineering Agents: Technical Evaluation](../src/data-systems/ai-agent-engineering/technical-documents/open-source-ai-coding-agents-technical-evaluation.tex) — ai-agent-engineering/technical-documents · **provisional**
 - [Governance Roles and Decision Rights Specification](../src/data-systems/enterprise-data-governance/standards-and-frameworks/technical-documents/governance-roles-and-decision-rights-specification.tex) — enterprise-data-governance · **provisional**
 - [Data Governance Standards and Frameworks Technical Reference](../src/data-systems/enterprise-data-governance/standards-and-frameworks/technical-documents/standards-and-frameworks-technical-reference.tex) — enterprise-data-governance · **provisional**
 - [Dimensional And Analytical Modeling](../src/data-systems/enterprise-data-modeling/references/dimensional-and-analytical-modeling.tex) — enterprise-data-modeling · **provisional**
