@@ -284,7 +284,7 @@
 
 ## ai-agent-engineering/technical-documents/game-asset-engineering (1)
 
-- [AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses: Multimodal Provider Integration, Sprite and 3D Asset Pipelines, Secure Execution, Artifact Governance, and Deterministic Verification](../src/data-systems/ai-agent-engineering/technical-documents/game-asset-engineering/ai-assisted-game-asset-engineering-with-agent-harnesses.tex) — ai-agent-engineering/technical-documents/game-asset-engineering · **reviewed**
+- [AI-Assisted Game Asset Engineering Harness: Vendor-Neutral Architecture, Multimodal Asset Generation, Secure Execution, Automated Quality Assurance, and Game Engine Integration](../src/data-systems/ai-agent-engineering/technical-documents/game-asset-engineering/ai-assisted-game-asset-engineering-with-agent-harnesses.tex) — ai-agent-engineering/technical-documents/game-asset-engineering · **reviewed**
 
 ## algebra (2)
 
