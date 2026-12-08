@@ -1008,7 +1008,7 @@
 - [ch22 optical network security cornell notes](../src/cornell-notes/security/cybersecurity-reference/platform-network-and-iot/ch22-optical-network-security-cornell-notes.tex) — cybersecurity reference/platform network and iot · **provisional**
 - [ch23 optical wireless security cornell notes](../src/cornell-notes/security/cybersecurity-reference/platform-network-and-iot/ch23-optical-wireless-security-cornell-notes.tex) — cybersecurity reference/platform network and iot · **provisional**
 
-## data-systems (177)
+## data-systems (178)
 
 - [AI Agent Engineering: Comprehensive Developer Curriculum](../src/data-systems/ai-agent-engineering/curriculum/ai-agent-engineering-comprehensive-syllabus.tex) — ai-agent-engineering/curriculum · **provisional**
 - [L01: Agent system boundaries and LLM tool semantics (Beamer slides)](../src/data-systems/ai-agent-engineering/curriculum/lab-presentations/l01-agent-system-boundaries.tex) — ai-agent-engineering/curriculum/lab-presentations · **provisional**
@@ -1041,6 +1041,7 @@
 - [Software Architecture Document — Part 1: ERPA: Memory-First Agent Harness Architecture](../src/data-systems/ai-agent-engineering/technical-documents/agent-harness-course-study/software-architecture-documents/part-01-erpa/software-architecture-document-part-01.tex) — ai-agent-engineering/technical-documents/agent-harness-course-study · **reviewed**
 - [Software Architecture Document — Part 2: PPA: Governed Personal Productivity Agent Harness Architecture](../src/data-systems/ai-agent-engineering/technical-documents/agent-harness-course-study/software-architecture-documents/part-02-ppa/software-architecture-document-part-02.tex) — ai-agent-engineering/technical-documents/agent-harness-course-study · **reviewed**
 - [Software Architecture Document — Part 3: PPA That Improves: Learning and Adaptive Agent Harness Architecture](../src/data-systems/ai-agent-engineering/technical-documents/agent-harness-course-study/software-architecture-documents/part-03-ppa-learning/software-architecture-document-part-03.tex) — ai-agent-engineering/technical-documents/agent-harness-course-study · **reviewed**
+- [Vendor-Neutral Agent Runtime Integration and Qualification: Adapter Architecture, Secure Execution, Capability Negotiation, Benchmarking, and Policy-Driven Runtime Selection](../src/data-systems/ai-agent-engineering/technical-documents/agent-runtime-integration-and-qualification.tex) — ai-agent-engineering/technical-documents · **provisional**
 - [Agent Skills Engineering Guide](../src/data-systems/ai-agent-engineering/technical-documents/agent-skills-engineering-guide.tex) — ai-agent-engineering/technical-documents · **provisional**
 - [Multi-Language AI Agent Skills: Verified Repositories, Installation, Architecture and Governance](../src/data-systems/ai-agent-engineering/technical-documents/agent-skills-multilanguage-guide.tex) — ai-agent-engineering/technical-documents · **reviewed**
 - [Workflow and Agent Architecture Foundations](../src/data-systems/ai-agent-engineering/technical-documents/agent-workflow-patterns/01-foundations.tex) — ai-agent-engineering/technical-documents/agent-workflow-patterns · **provisional** · non-standalone

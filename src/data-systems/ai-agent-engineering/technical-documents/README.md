@@ -6,6 +6,8 @@ Standalone technical references that complement the [AI Agent Engineering curric
 
 ## Documents
 
+- [Vendor-Neutral Agent Runtime Integration and Qualification](agent-runtime-integration-and-qualification.tex) — repository-specific proposed runtime adapter, isolation, capability negotiation, selection and qualification specification with [reference artifacts](agent-runtime-integration-and-qualification-reference/README.md). No native configuration is qualified; CI and publication require verification.
+
 - [Open-Source AI Coding Assistants and Autonomous Software Engineering Agents: Technical Evaluation](open-source-ai-coding-agents-technical-evaluation.tex) — 21-page, seven-platform evaluation covering reference architecture, licensing, model compatibility, execution isolation, threat modeling, controlled benchmarks, GitHub governance, and phased deployment. The architecture and scoring are proposals, not verified comparative benchmark outcomes.
 
 - [Engineering Software with AI Coding Agents](engineering-software-with-ai-coding-agents/README.md) — 30-chapter technical reference with editable TikZ diagrams, workflow patterns, implementation labs, reference skills and Python examples. Local standalone fallback build passed; repository CI and live agent qualification remain outstanding.
