@@ -14,3 +14,5 @@
 - Existing companion was already merged in PR #81; retained original source and diagram filenames to avoid duplicate roots and broken links. Changed the displayed title to the requested title and expanded the 3D implementation, acceptance, durable job, deployment and benchmark contracts.
 - Rechecked official Khronos glTF and Epic FBX pipeline documentation and Godot format documentation; no live engine or provider qualification.
 - Repository CI, actual diagram rendering and Pages verification for revision 0.2 remain pending. No implementation code or provider credentials used.
+
+- Added three PlantUML source views (23 total) and three CSV artifacts (10 total); refined candidate lifecycle and negative verification cases. PNG/SVG rendering is not yet verified. Local checkout was blocked by DNS/network access, so no local repository build or visual PDF inspection was performed.
