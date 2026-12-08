@@ -181,7 +181,7 @@
 - [L15: Capstone integration: GitHub AppSec agent (read-only) (Beamer slides)](../src/data-systems/ai-agent-engineering/curriculum/lab-presentations/l15-appsec-capstone.tex) — ai-agent-engineering/curriculum/lab-presentations · **provisional**
 - [L16: Capstone hardening, independent review and operational handoff (Beamer slides)](../src/data-systems/ai-agent-engineering/curriculum/lab-presentations/l16-capstone-hardening.tex) — ai-agent-engineering/curriculum/lab-presentations · **provisional**
 
-## ai-agent-engineering/technical-documents (10)
+## ai-agent-engineering/technical-documents (11)
 
 - [Agent Engineering Standards: SKILL.md, AGENTS.md, MCP, and Agent Harnesses](../src/data-systems/ai-agent-engineering/technical-documents/agent-engineering-standards-skills-agents-mcp-harnesses.tex) — ai-agent-engineering/technical-documents · **provisional**
 - [Agent Skills Engineering Guide](../src/data-systems/ai-agent-engineering/technical-documents/agent-skills-engineering-guide.tex) — ai-agent-engineering/technical-documents · **provisional**
@@ -193,6 +193,7 @@
 - [OpenAI Codex Integration with GitHub Copilot](../src/data-systems/ai-agent-engineering/technical-documents/codex-github-copilot-integration-guide.tex) — ai-agent-engineering/technical-documents · **reviewed**
 - [Custom Harness Engineering for AI Coding Agents: Architecture, Design Patterns, Context Management, Verification Loops, and Enterprise Implementation with Claude Code and Codex](../src/data-systems/ai-agent-engineering/technical-documents/custom-harness-engineering-guide.tex) — ai-agent-engineering/technical-documents · **reviewed**
 - [Engineering Software with AI Coding Agents: Codex, Claude Code, Agent Harnesses, and Autonomous Software Development Workflows](../src/data-systems/ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/engineering-software-with-ai-coding-agents.tex) — ai-agent-engineering/technical-documents · **reviewed**
+- [Open-Source AI Coding Assistants and Autonomous Software Engineering Agents: Technical Evaluation](../src/data-systems/ai-agent-engineering/technical-documents/open-source-ai-coding-agents-technical-evaluation.tex) — ai-agent-engineering/technical-documents · **provisional**
 
 ## ai-agent-engineering/technical-documents/agent-harness-course-study (13)
 
