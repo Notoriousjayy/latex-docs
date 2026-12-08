@@ -1,0 +1,612 @@
+% Repository technical design specification; no external diagram dependencies for PDF.
+\documentclass[11pt]{article}
+\usepackage{technical-design-spec}
+\usepackage{tikz}
+\usepackage{xurl}
+\setlength{\tabcolsep}{3pt}
+\usetikzlibrary{positioning,arrows.meta}
+\title{AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses\\
+\large Multimodal Provider Integration, Sprite and 3D Asset Pipelines, Secure Execution, Artifact Governance, and Deterministic Verification}
+\author{Jordan Suber}
+\date{Version 0.1 --- December 7, 2026 --- Proposed implementation specification}
+\begin{document}
+\maketitle
+\begin{abstract}
+An offline-first implementation specification for a game asset engineering extension. Probabilistic candidates are subject to independent deterministic checks, rights and human approval, staging import and digest-bound release. Source inspection establishes the existing harness baseline; proposed interfaces and benchmarks are not implemented or executed. No live API, GPU, game engine, or legal qualification is asserted.
+\end{abstract}
+\textbf{Revision history:} 0.1, December 7, 2026, initial architecture proposal for review.
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\part{Architectural foundations}
+\section{Executive summary}
+The extension turns an approved asset objective into a versioned runtime bundle. It uses the harness for orchestration and trusted policy, not for aesthetic authority. The existing system is an offline fixture engine; accepting PNG or GLB bytes, paid jobs, GPU workloads and independently authenticated approvals requires an explicit architectural increment. Start with a synthetic sprite fixture, not a live API.
+
+Scope is offline production of sprites, animation, meshes, textures and materials for custom C/C++ or established engines. Live gameplay generation, automatic legal clearance, arbitrary plugin execution, native coding-agent qualification and modification of the implementation repository are excluded. The intended benefits are repeatable acceptance, measured cost and controlled release; none has been measured.
+\section{Source requirements and traceability}\label{sec:requirements}
+The sprite guide v3 sections 5--13 supplies the immutable request, nine-stage pipeline, isolated workers, frame geometry, provenance, review, evaluation and release constraints. The 3D guide v3 sections Production-ready asset requirements, Vendor-neutral architecture, DCC interoperability and Benchmark methodology supplies scale, topology, materials, deformation, LOD, collision and runtime gates. Neither guide reports live generation or engine tests (S1 and S2 in Appendix P). The custom harness and secure harness guides establish the proposed independent enforcement model; the runtime qualification specification provides a repository-pinned baseline.
+
+Appendix~\ref{app:traceability} identifies normative requirements, component/contract, control, test and acceptance. S means source-derived; P means proposed. Requirements are mandatory for the target, not assertions of present behavior. A change to a source or policy triggers impact review and a versioned matrix update.
+\section{Current harness architecture}
+The requested engineering-harness URL returned 404. Repository search and the existing runtime specification identified engineering-agent-harness; its main tree was inspected at 5808372c0c659dcad72296b80af636100d229d3b. The Python modular monolith has typed Task, Budget, AgentRequest, AgentResult, Provider and Extension in src/harness/domain/model.py; domain/ports.py exposes StateStore, ContextSource and ArtifactStore. AgentResult maps text names to text content, not binary files. Task.parse accepts a fixed harness/v1 envelope. application/registry.py accepts explicit registrations with unique required rule IDs. cli.py build\_engine registers documentation, AppSec, infrastructure and repository governance workflows and fixture providers.
+
+Engine.\_resolve in application/engine.py rejects external\_execution; Engine.\_run collects the input digest, executes a bounded provider attempt, validates exact output names and candidate digest, runs mandatory rules and publishes only when all pass. application/security.py limits text artifacts to 256000 bytes. adapters/local.py provides bounded UTF-8 context, local digest-addressed output and SQLite state/events; cancel takes the run lock, not a process kill. ADR-0001 accepts offline-first; ADR-0002 proposes governance fixtures. The implementation-status document is stale about repository availability and domain count. Source inspection, not execution, establishes these observations (see S3 in Appendix P); no private source or configuration is reproduced.
+\section{Target architecture}
+Retain the existing explicit composition root and fixture engine. Introduce versioned generic binary artifact references, capability registration, job state, lease and policy ports, and an approval/release boundary as separately reviewed core increments. Add a game asset extension with typed specifications, workflow profiles, validation and packaging. Adapters translate external protocols; they do not authorize effects or approve output. The core must import no sprite, mesh, or engine-specific types.
+
+Stakeholders: engineer (contracts), artist (visual quality), security reviewer (boundary), rights reviewer (permitted uses), operator (cost/recovery), release engineer (integration). Module, component-and-connector, deployment, information-flow, state and assurance views address their concerns. Correspondences: every external edge has a policy enforcement point, each state change a durable event, each release digest an import report and approval, each dependency points inward. This is a proposed architecture description, not an ISO 42010 conformance claim.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Composition root};
+\node[below=of n0] (n1) {Game asset extension};
+\node[below=of n1] (n2) {Generic core contracts};
+\node[below=of n2] (n3) {Infrastructure adapters};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Extension architecture (proposed logical view).}
+\end{figure}
+\part{Multimodal provider integration}
+\section{Multimodal capability architecture}
+A model port performs inference; an agent runtime owns its own reasoning loop; an asset capability performs a bounded transformation or generation; an evaluation capability supplies evidence. A provider descriptor is not a permission grant. Register namespaced versioned descriptors with input/output media types, geometry limits, synchronous/asynchronous behavior, cancellation, idempotency, seed support, destinations and required credentials. Reject unknown capability or incompatible version.
+
+Proposed capability IDs: image.generate, image.edit, image.segment, image.upscale; sprite.generate, sprite.animate, sprite.validate; animation.generate, animation.interpolate, animation.retarget; mesh.generate, mesh.optimize, mesh.validate; texture.generate, material.generate; rig.generate, rig.validate; render.orthographic; asset.package, asset.import, asset.evaluate. Deterministic local tools are capability implementations too, but their output still needs validation.
+\section{Provider ports and adapters}
+Use a generic CapabilityPort for describe, submit, poll, cancel and collect with typed domain request wrappers. ImageGenerationPort, ImageEditingPort, SpriteGenerationPort, AnimationGenerationPort, MeshGenerationPort, TextureGenerationPort, MaterialGenerationPort, RiggingPort, RenderingPort and AssetImportPort are domain protocols; prefer composition over a single vendor-shaped mega-interface. Submission binds a canonical request digest, provider configuration digest, execution lease and idempotency key. Result is a bounded set of quarantined artifact references plus usage and normalized error classification.
+
+For synchronous providers, the adapter records a durable local intent before the call and normalizes response into a terminal job; do not invent remote IDs. For asynchronous jobs, persist returned opaque handle and poll with separate timeout. Normalize denied, invalid, unsupported, rate-limited, transient, uncertain, terminal and cancelled. Cancellation is a request until reconciled. Credentials are short-lived scoped handles resolved by a trusted broker, never stored in the request. Capability versions and schema migrations must coexist with harness/v1; Appendix E gives proposed contracts.
+\section{Provider integration and qualification}
+Documented candidate routes include OpenAI image generation/editing, PixelLab reference animation, Ludo REST/MCP, Diffusers reference conditioning, TRELLIS.2 image-to-3D and conventional Blender processing. FLUX, Stable Diffusion, ComfyUI, Hunyuan3D, Meshy and Tripo are candidates from the source guides; exact contracts and license versions must be independently checked. Documentation is not a qualification result. For direct API calls use an adapter rather than granting an agent unrestricted network access. MCP discovery does not grant authority.
+
+Qualification identity is provider, model or executable revision, adapter version, workflow hash, isolation profile, data class, output profile and policy version. Register as unqualified until mandatory security/rights evidence, contract tests and measured domain acceptance pass. Expire or suspend when configuration, terms, output behavior or security posture changes. A conventional local fixture is the first target; paid generation remains disabled.
+\section{Policy-driven provider selection}
+Intersect required capability, media constraints, data class, approved destination, jurisdiction, automation rights, commercial terms, retention/training policy, exact version, resource limits and qualification validity. Missing mandatory evidence denies. Validate cost in integer minor units with currency and an upper bound; never treat an unknown price as zero. Enforce separate project and run budgets. Recheck at dispatch and before publication.
+
+Rank only eligible profiles: normalized measured acceptance, cost per accepted asset, p95 latency, reproducibility and operator burden. Freeze weights with workload profile, publish score components and use stable provider ID for ties. If no measured comparison exists, require operator-selected pilot rather than a fabricated ranking. Return rejection reasons without sensitive input.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Requested capability};
+\node[below=of n0] (n1) {Mandatory gates};
+\node[below=of n1] (n2) {Measured score and tie-break};
+\node[below=of n2] (n3) {Select or deny};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Provider selection (proposed logical view).}
+\end{figure}
+\part{Game asset production pipelines}
+\section{Game asset domain model}
+AssetSpecification carries stable asset ID, schema version, project, class, reference hashes, rights ID, target runtime/profile and required gates. SpriteSpecification adds canvas, palette, alpha policy, view, pivot, direction/state clips and authored event reference. MeshSpecification adds units, axis, bounds, triangle/vertex budgets, UV/material rules, topology class and LOD thresholds. TextureSpecification carries color space, dimensions and usage; MaterialSpecification defines PBR slots; RigSpecification binds skeleton, weights, influence limits and motion profile. CharacterReferenceSet and StyleProfile are immutable versions.
+
+GenerationRequest references spec and immutable inputs plus selected configuration and budget. GenerationJob stores intent, handle, lease and state. CandidateArtifact is a binary digest with media type and size; ValidationReport and EvaluationReport bind exact digest and version; RightsRecord and ApprovalRecord identify authorized decisions. AssetManifest names content and lineage; AssetBundle and EngineImportReport pin package and engine profile. Generic storage knows media type, length, digest, tenant and lineage, not pixels. Reject unknown schema versions, duplicate IDs, out-of-range integers and nonfinite values.
+\section{Sprite production pipeline}
+Ingest rights-cleared reference and specification; authorize and reserve before submission; quarantine returned bytes with size/type limits; decode in an isolated process; extract frames using declared layout/timestamps. Normalize canvas, alpha, palette, alignment and pivot with pinned transforms. Preserve original and each derived digest. Strict binary alpha means each sample is 0 or 255; visible palette ignores fully transparent RGB. HD profiles declare color space, premultiplication and density rather than forcing binary alpha.
+
+Verify frame count, order, geometry and timing; evaluate identity, readability, contacts and seams; artist approves candidate digests. Package only approved frames, deterministic sort and rotation policy, preserve trim offsets and untrimmed pivots. Test package with target engine before release approval. Release approval binds final bundle manifest plus import report; publish an immutable pointer. Failed review routes to bounded repair/regeneration and a new digest, not editing approved bytes. Collision shapes and damage events are authored separately.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Rights-cleared spec};
+\node[below=of n0] (n1) {Generate / quarantine};
+\node[below=of n1] (n2) {Normalize / verify / review};
+\node[below=of n2] (n3) {Pack / import / release};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Sprite production (proposed logical view).}
+\end{figure}
+\section{Character consistency and animation}
+Freeze canonical views, palette, proportions, asymmetric equipment, lighting and style ID. Record references by digest. Reference conditioning, pose/edge controls, LoRA, keyframes, interpolation, layered sprites and skeleton rendering are optional strategies; adapter compatibility and training rights are eligibility conditions. Seed alone does not guarantee identity. Mirroring requires explicit semantic permission. Hold out poses and characters from calibration.
+
+Define clip ID, ordered frames, integer duration, loop flag, direction, untrimmed pivot and attachment offsets. Render samples elapsed time; simulation emits authored gameplay events once across skipped frames and wrap. Attack anticipation, impact and recovery are design constraints, not generated-pixel inference. Learned similarity/flow signals assist human review; they can miss weapons, occlusion or legitimate motion.
+\section{3D asset production pipeline}
+Select text/image/multiview, reconstruction or procedural baseline according to class; treat hidden surfaces and metric dimensions as uncertain unless measured against authoritative reference. Quarantine input and output; parse GLB or approved interchange formats with resource and URI restrictions. Reject nonfinite coordinates, invalid indices, degenerate faces, unwanted nonmanifold edges or self-intersections; watertightness is profile-specific. Preserve units, axis, bounds and separate part semantics.
+
+Repair and retopologize before rigging; revalidate after each transform. Check triangulated triangle count, split vertices, UV overlaps per policy, texel density, padding, PBR channels/color spaces, normals and tangent orientation. Validate skeleton acyclicity, bone map, normalized weights, influence limits, pose deformation, retargeting and root motion; generate LODs against error budget and independent collision proxies. Require staging import, performance/memory profile and human review under target lighting. Do not accept a mesh solely because it exports.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Mesh specification};
+\node[below=of n0] (n1) {Generate / quarantine};
+\node[below=of n1] (n2) {Repair / UV / rig / LOD};
+\node[below=of n2] (n3) {Validate / import / release};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{3D asset production (proposed logical view).}
+\end{figure}
+\section{Hybrid 3D-to-2D production}
+Accept a rights-cleared model, rig and animation clip set; freeze model, rig, action, orthographic camera, view angles, lighting, renderer, frame sample times and output profile. Render each direction/frame, record source scene and tool hash; extract and normalize PNG frames using the sprite pipeline. New rendered bytes require their own structural and visual review. Source rig approval cannot substitute for sprite approval.
+
+Reusable rigs and rendering profiles reduce repeated authoring but introduce dependencies and possible pixel-cluster or silhouette problems. Compare against conventional sprite authoring using the same reference and acceptance rubric. Do not change camera or motion to satisfy a metric without revising the specification and approval.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Approved model and rig};
+\node[below=of n0] (n1) {Pinned orthographic render};
+\node[below=of n1] (n2) {Normalize frames};
+\node[below=of n2] (n3) {Sprite pipeline};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Hybrid production (proposed logical view).}
+\end{figure}
+\section{Deterministic asset processing}
+Transform input bytes to a new digest using pinned executable, dependencies, workflow, arguments, CPU/GPU profile and locale. For sprite sheets W=Cw+(C-1)gx+2mx and H=Rh+(R-1)gy+2my. Row-major indexing uses i mod C and integer division; padding cells are not frames. Use stable pack ordering, explicit rotation, padding/extrusion where needed and half-open rectangles. Convert origin once at runtime.
+
+A deterministic tool claim is scoped: L1 retains original bytes and lineage; L2 re-executes within tolerance; L3 demonstrates exact byte equality under a named profile. GPU drivers, floating point, codec versions and timestamps may change output. Pin and test deterministic post-processing; preserve accepted original. Never silently overwrite or normalize input after approval.
+\part{Secure execution and artifact governance}
+\section{Secure execution architecture}
+The trusted control plane authorizes before any effect. Use independent policy decision/enforcement points, project-bound identities, scoped credential broker, default-deny egress and separate identities for generation, validation, review and release. Untrusted parsers and DCC scripts execute in isolated workers with read-only input snapshots, private temporary output, no host sockets, no inherited credentials and CPU, memory, decoded-size, disk, process-count and deadline limits. Terminate the process tree and destroy the lease; revoke access on cancellation.
+
+Containers share a kernel; OS sandboxing may restrict syscalls and files; VMs/microVMs add a hypervisor boundary but depend on device and host configuration. GPU sharing may expose memory or timing channels; require approved device allocation and cleanup, or dedicated hardware for restricted inputs. External providers require separately verified retention and network policy. The current local fixture adapters are not a sandbox.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Trusted control plane};
+\node[below=of n0] (n1) {Policy broker};
+\node[below=of n1] (n2) {Isolated GPU / parser worker};
+\node[below=of n2] (n3) {Quarantine storage};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Secure execution (proposed logical view).}
+\end{figure}
+\section{Threat model}
+Protect canonical references, credentials, budgets, candidate/release bytes, approvals and state. Trust boundaries are caller/control plane, worker/control plane, provider gateway, quarantine/validator, review/promoter and release/engine. STRIDE: spoof provider or reviewer; tamper with artifacts/manifest; repudiate submission; disclose proprietary references; exhaust decode/GPU/budget; elevate via scripts or plugin. Appendix J gives abuse cases and residual risk.
+
+Assume malicious candidate files, metadata, model weights, workflow nodes and provider messages. Treat text as data, not authority. Restrict archive extraction, external URI fetches and executable formats; use separate parser workers, hashes and supply-chain review. Audit identity, request digest, permit, result and evidence without raw secrets. A trusted-host compromise, unknown parser exploit and provider-side data retention remain residual risks; no universal confinement proof is claimed.
+\section{Information flow and licensing governance}
+Label input and derived content by project/classification; join secrecy across all dependencies. Before sending any input, verify destination, purpose, rights, contract version, geography, retention/training use, redistribution and automation permission. A model or tool discovered on the internet is not an allowed destination. Deny missing mandatory evidence. Redaction or declassification is a separately approved transform with recorded lineage.
+
+RightsRecord binds exact input/model/software/output scope, reviewer, contract version, territory, permitted use and expiry. Code, weights, datasets, reference imagery, generated output, and attribution are separate checks. Preserve distribution disclosure inventory linked to shipped manifest. Do not claim copyrightability or legal clearance from marketing. Rights revocation suspends new promotion and triggers impact assessment and rollback.
+\section{Artifact lifecycle management}
+Keep task lifecycle and asset lifecycle separate. Task may be READY, EXECUTING, VERIFYING or CHECKPOINTED while an asset has Requested, Generated, Validated, Reviewed, Approved, Packaged, Published, Integrated or Deprecated status. A generated asset is in quarantine by default. Introduce staging import and final release authorization between Packaged and Published, without making these states equivalent to existing harness states.
+
+Use append-only transition records with asset ID, revision, prior state, expected version, actor, decision and evidence hashes; commit state and outbox in one transaction. Rejection creates remediation intent with bounded attempts; failure and cancellation are terminal for a job. Revocation sets a deny marker independently of publication history; rollback changes active pointer to an independently valid prior bundle. Do not delete historical bytes until retention and reference checks pass.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Requested / Generated};
+\node[below=of n0] (n1) {Validated / Reviewed};
+\node[below=of n1] (n2) {Approved / Packaged};
+\node[below=of n2] (n3) {Published / Integrated};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Artifact lifecycle (proposed logical view).}
+\end{figure}
+\section{Artifact integrity and provenance}
+Use tenant-scoped content-addressed storage for bytes, separate quarantine and release namespaces and a canonical manifest. Hash the actual immutable stream, not a mutable path or provider-declared size. Store parent digests, request hash, model/config version, prompt reference, seed or explicit unavailable marker, job ID, environment, transforms, actual usage, rights, policy epoch, validation and human approval. Restricted provenance lives in controlled storage with a redacted public manifest.
+
+Candidate approval binds exact normalized frame or mesh digest and specification. Packaging produces new bytes: final release authorization binds bundle digest, candidate approvals, package verification, import report and policy version. Verify signatures/identity and re-read by digest at commit; use compare-and-swap pointer and audit receipt. This prevents a valid review of a candidate from authorizing an unreviewed package.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Reference digests};
+\node[below=of n0] (n1) {Request / job manifest};
+\node[below=of n1] (n2) {Derived digest / reports};
+\node[below=of n2] (n3) {Bundle / release record};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Artifact provenance (proposed logical view).}
+\end{figure}
+\section{Formal security invariants}
+For artifact a, publication implies current authorization, validation, rights verification, digest-bound approval, integrity verification, package verification and staging import success. Any byte or spec change invalidates approval. Revoked artifacts cannot be newly promoted. Unqualified providers cannot receive protected input. Reserved plus settled exposure never exceeds approved budget, assuming the provider honors the upper-bound contract. LLM proposals cannot grant authority.
+
+Enforce at broker, storage, validator, approval service and publisher independently; recheck policy epoch and revocation in the publication transaction. If distributed effects cannot be atomic, persist intent and reconcile before retry. The invariants are normative and testable under a trusted control plane, authenticated actors, integrity-protected evidence, constrained workers and reliable state store; not formally proved. Appendix I maps checks to enforcement.
+\[
+\mathrm{Publish}(a)\Rightarrow
+\mathrm{Auth}(a)\land\mathrm{Valid}(a)\land\mathrm{Rights}(a)
+\land\mathrm{Approve}(a)
+\]
+\[
+{}\land\mathrm{Integrity}(a)\land\mathrm{Package}(a)\land\mathrm{Import}(a).
+\]
+\part{Verification, evaluation, and qualification}
+\section{Deterministic verification framework}
+Sprite checks: bounded PNG decode, exact dimensions/frame count, nonempty content, palette/alpha policy, pivot bounds, positive durations, unique clip IDs, nonoverlapping atlas bounds, valid manifest/digests and separate authored event timing. Mesh checks: format/accessor bounds, finite values, indices, topology class, scale, budgets, UVs, material references, textures, skeleton graph, skin weights and clip compatibility. External references must resolve only to declared local digests.
+
+Texture/material gates validate channel/color-space semantics, dimensions, mip/format constraints and known slots. Rig gates validate hierarchy, indices, normalized weights and required joints. Bundle gates verify exact file list, hashes, path safety, schema and import report. A trusted independent verifier emits rule ID, pass/fail, measured value, expected value, tool revision and digest. Missing or duplicate rules deny; no provider-provided pass flag is authoritative.
+\section{Perceptual evaluation}
+Use rubric 0 reject, 1 edit, 2 accept for identity, style, readability, silhouette, contact, temporal continuity, loop seam, geometry, deformation, texture and material. Require all hard gates and designated artist decision. Similarity scores, optical flow and embedding distance are signals, not proofs. For 3D, measured Chamfer or F-score requires ground truth and specified alignment/units; no image similarity metric establishes hidden-side correctness.
+
+Calibrate per class using held-out human-labeled positives/negatives; report agreement, false acceptance and rejection, uncertainty, and disagreements. Freeze calibration version. Escalate low confidence or conflicting signals to independent review; do not auto-pass based on score. New candidate after remediation must repeat required checks.
+\section{Provider benchmark methodology}
+Use a frozen rights-cleared corpus: 32px icon, 64px directional character, walk, attack, HD sprite, tileset, inventory, effect, low-poly prop, textured prop, rigged and animated character, hybrid render. Compare conventional authoring, specialized sprite, general image, local diffusion, 3D generation and deterministic rendering on supported workloads. Propose ten requests per 2D workload and 30 licensed 3D cases across ten classes with three repeated runs, as pilot sizes, not statistical guarantees. Record unsupported cells rather than penalize invalid comparisons.
+
+Freeze spec, references, policy, tool revision, hardware, budgets and acceptance rubric; randomize blinded reviewer order and record all failures/retries. Report hard-gate pass, first-pass approval, acceptance yield, correction minutes, p50/p95 latency, GPU peak, actual cost, cost per accepted asset, reproducibility and policy violations. Give sample sizes and confidence intervals where defensible. No provider has been benchmarked or qualified in this specification.
+\section{Economic and resource governance}
+Store monetary amounts in integer minor units with currency, atomic reserve keyed by job intent, provider quote/version and deadline. Within one transaction check project/run quotas, active reservations and settled charges. Keep reservation for uncertain remote jobs; reconcile observed usage and billing before releasing. A timeout is not a refund. If provider cannot cap liability, require a separate approved maximum or deny.
+
+Cost per accepted asset includes candidate failures, review/correction labor, license, GPU depreciation/electricity, storage, transfer and operations. If N accepted is zero, report undefined cost per accepted asset. Under independent acceptance probability p, expected attempts per accepted is 1/p; correlated failures invalidate this approximation. Monitor queue and GPU capacity, actual vs reserved cost, and stop bounded regeneration on exhausted attempts or time.
+\part{Implementation and integration}
+\section{Reference implementation architecture}
+Proposed path src/harness/extensions/game\_asset\_engineering with contracts, sprites, models3d, animation, validators, evaluators, packaging, engine integrations, policies and workflow profiles. Proposed generic additions under domain and application: binary references and blob port, capability registry, job store, budget ledger, approval/release services. Adapter layer contains isolated runner, local CAS, broker and provider implementations. Register only in trusted composition root; no discovery from candidate repositories.
+
+Preserve harness/v1 fixtures, text ArtifactStore and existing deny guard. Add a new versioned path or bridge; do not broaden Policy.validate\_files to accept arbitrary binary or paths. Offline first: synthetic immutable PNG/GLB fixtures and fake provider, no secrets or native external commands. Appendix E shows interface pseudocode; implement only in a separately authorized harness PR after dependency tests.
+\section{Game engine integration}
+Canonical sprite manifest: top-left origin, half-open rectangles, untrimmed pivots, integer durations, direction/clip IDs and separate simulation events. Custom C/C++ importer validates bounds, resolves asset handles, converts origin once, and samples visual elapsed time while fixed simulation owns events. GLB profile pins units/axis, materials, skeleton and clips; reject unsupported extensions and remote URIs.
+
+Godot use version-pinned SpriteFrames/AnimatedSprite2D and glTF import; Unity pin sprite slicing/pixels-per-unit/pivot and model/rig/material importer settings; Unreal use Paper 2D sprites/Flipbooks and target-version mesh importer. These are integration designs; run asymmetric sprite orientation, timing, pivot, clip transitions, mesh scale/material and collision tests on actual installed versions. Golden staging scene checks load, animation and target performance budgets.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {Canonical manifest};
+\node[below=of n0] (n1) {Engine adapter};
+\node[below=of n1] (n2) {Staging scene};
+\node[below=of n2] (n3) {Import report};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Engine integration (proposed logical view).}
+\end{figure}
+\section{Long-running workflow execution}
+Persist immutable request, intent key, attempt, deadline, reservation, provider handle, lease expiry, state version and event before external submission. On lost response, mark UNCERTAIN and reconcile by provider-supported key or operator evidence; no blind POST retry. Poll with capped exponential backoff/jitter, respect rate hints within deadline and validate webhook signatures/deduplicate events if supported. Use monotonic durations locally and durable absolute deadline for recovery.
+
+Resume reads exact snapshot and job state, not a mutable repository. Lease fencing prevents expired workers from committing. Await human review without holding GPU lease; expiry and revocation rechecked before resume. Cancel requests termination then reconciles charges and in-flight effects. Existing offline EXECUTING replay assumption must not apply to paid or external execution. All remediations consume bounded attempt and monetary budgets.
+\section{CI/CD and GitHub integration}
+PR checks are offline and deterministic: schema, unit, adapter mocks, dependency direction, malformed inputs, policy negatives, budget races, artifact integrity, manifest and engine fixture smoke tests where installed. Add supply-chain and secret scanning without weakening existing controls. Live GPU/API jobs require explicit authorized trigger, scope, credentials and budget; no ordinary PR invokes paid providers.
+
+Publish only verified immutable bundle and manifest via separate identity and reviewed release workflow. Raw candidates belong in retention-limited quarantine, not source control. Consider Git LFS only for approved large files after quota/retention review; otherwise external object storage with digest references. Pin commit and package digest, record import evidence, test rollback and avoid automatic merge or privileged GitHub mutation.
+\section{Observability and operational management}
+Emit structured job/run/asset IDs, sanitized provider/profile, policy decision, transition, elapsed time, queue depth, retries, failure class, lease, reservation/settlement, approval latency, validation rule counts and store utilization. Trace broker and worker via correlation ID; redact prompts, secret handles and reference bytes. Restrict detailed audit to authorized operators; anchor or externally retain audit checkpoints to detect truncation.
+
+Operational alerts: denied publication, unexpected egress, overdue uncertain jobs, budget variance, rising rejection, stale qualification and storage pressure. Owners: security isolates incident, operator reconciles jobs/budget, rights reviewer revokes, release engineer rolls back. Set numeric SLOs from pilot evidence; no invented production baselines. Runbooks require tested containment, recovery and approval invalidation.
+\section{Incremental implementation roadmap}
+P0 verify baseline and architecture decisions; P1 add binary CAS, evidence, rights and approval; P2 add typed capability descriptors, job ledger, isolation and budget; P3 register offline domain fixture and validators; P4 deliver one rights-cleared 64px character with idle/walk/attack using an authorized fixture; P5 qualify provider profiles with approved pilot; P6 add 3D profiles, validators and staging; P7 hybrid rendering; P8 production integration, release, metrics and rollback.
+
+Dependencies and exit gates appear in Appendix M. Before any external job require isolation, scoped gateway, authenticated approval, resource and cost limits, recovery and negative tests. No phase is complete merely because documented. Keep native execution disabled until independent security acceptance; no implementation changes in this documentation PR.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw=Navy,rounded corners,text width=.72\linewidth,align=center,font=\small,inner sep=4pt}]
+\node (n0) {P0 baseline};
+\node[below=of n0] (n1) {P1 CAS / approval; P2 broker};
+\node[below=of n1] (n2) {P3-P5 sprite / qualification};
+\node[below=of n2] (n3) {P6-P8 mesh / hybrid / release};
+\draw[-{Stealth}] (n0) -- (n1);
+\draw[-{Stealth}] (n1) -- (n2);
+\draw[-{Stealth}] (n2) -- (n3);
+\end{tikzpicture}
+\caption{Implementation dependencies (proposed logical view).}
+\end{figure}
+\appendix
+\section{Requirements traceability matrix}\label{app:traceability}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+\caption{Requirements traceability}\\
+\toprule
+\textbf{ID (GAE-)} & \textbf{Origin} & \textbf{Requirement} & \textbf{Contract / component} & \textbf{Control} & \textbf{Acceptance test}\\ \midrule
+\endhead
+ARCH-001 & P / runtime spec & No core dependency on game types; explicit registration & composition root / import graph & dependency boundary & T01: static import test rejects reverse edge\\
+CORE-001 & P / baseline gap & Binary CAS with tenant-scoped digest, size, quarantine & BlobPort / CAS & integrity and isolation & T02: wrong digest or tenant denied\\
+PROV-001 & S / sprite 5, 3D architecture & Versioned capability and request; hard eligibility first & CapabilityPort / registry & default deny & T03: unknown capability/provider/rights denied before call\\
+PROV-002 & S / sprite 5, 3D architecture & Intent, reconcile, bounded retry and cancellation & JobStore / adapter & idempotency & T04: lost POST does not duplicate charge\\
+SPRITE-001 & S / sprite 4,6,8 & Validate canvas, frame order, palette, alpha, pivot & SpriteSpec / validator & bounded decode & T05: corrupt/off-palette/partial-alpha fixtures rejected\\
+SPRITE-002 & S / sprite 8,9 & Pack approved frames, preserve trim and timing & AtlasBuilder / manifest & digest lineage & T06: deterministic packing and asymmetric import\\
+ANIM-001 & S / sprite 3,9 & Freeze refs, clip timing and gameplay events separately & AnimationSpec / evaluator & independent review & T07: skipped frames dispatch authored event once\\
+3D-001 & S / 3D production requirements & Validate scale, finite geometry, topology, indices and budget & MeshSpec / mesh validator & bounded parse & T08: NaN/out-of-range indices fail\\
+3D-002 & S / 3D interoperability & UV/PBR/rig/LOD validation and staging import & RigSpec / EngineImportPort & independent validation & T09: bad weights or import failure blocks release\\
+SEC-001 & S / both security sections & Constrain workers and egress; distinct credentials & Runner / broker & complete mediation & T10: prohibited filesystem/network denied\\
+SEC-002 & S / both governance sections & Rights and data classification before egress and release & RightsRecord / PDP & information flow & T11: restricted reference denied\\
+SEC-003 & P / secure harness guide & Independent identity and exact digest approvals & ApprovalPort / promoter & separation of duties & T12: mutated/stale approval rejected\\
+ART-001 & S / sprite 6,13 & Immutable lineage, state and quarantine & AssetManifest / JobStore & integrity & T13: stale transition or hash mismatch rejected\\
+ART-002 & S / both architectures & Final bundle approval plus import evidence before publish & ReleasePort / import report & promotion boundary & T14: missing approval/import denied\\
+ART-003 & S / sprite 13 & Revoke, retain history and roll back verified pointer & Release registry & revocation & T15: revoked digest cannot publish\\
+EVAL-001 & S / both benchmark sections & Separate hard gates, signals and human approval & ValidationReport / rubric & independent evaluation & T16: high score cannot bypass failed gate\\
+EVAL-002 & S / both benchmark sections & Held-out workload and measured qualification & QualificationRecord & configuration pin & T17: version change expires qualification\\
+OPS-001 & S / both cost sections & Atomic budget and attempt/deadline limits & BudgetLedger & resource governance & T18: concurrent over-reservation denied\\
+OPS-002 & S / sprite 13 & Offline PR fixtures; explicit live authorization & CI / workflow policy & no paid default & T19: PR cannot reach paid provider\\
+OPS-003 & P / runtime spec & Sanitized telemetry and durable recovery & Audit / JobStore & accountability & T20: secrets absent; uncertain job retained\\
+\bottomrule
+\end{longtable}
+\section{Repository architecture gap analysis}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}@{}}
+\caption{Architecture gaps}\\
+\toprule
+\textbf{Area} & \textbf{Status} & \textbf{Evidence} & \textbf{Disposition}\\ \midrule
+\endhead
+Typed task/extension & Existing (source inspected) & domain/model.py; application/registry.py & Keep harness/v1; add versioned domain profile\\
+Text artifact policy & Reusable concept; extension required & application/security.py; domain/ports.py & Do not widen text policy; add binary quarantine port\\
+Local persistence & Partial/reusable & adapters/local.py; StateStore & Separate job lifecycle, version/CAS, durable intent/outbox\\
+Offline replay and bounds & Existing; limited & application/engine.py; Budget & Preserve fixture semantics; paid job recovery distinct\\
+Provider registration & Reusable pattern & cli.py; application/registry.py & Capability descriptors and qualification registry\\
+Sandbox, credentials, egress & New core; unverified operationally & ADR-0001; Engine.\_resolve & Independent runner and broker before external execution\\
+Authenticated approval/release & New core & ADR-0001; current publish path & Distinct final bundle approval and release pointer\\
+Asset generation/validation & New domain & No game extension in inspected tree & Offline synthetic fixtures; then qualification\\
+Metrics, multi-user and durable budget & Extension/new core & Budget; SQLiteStore & Atomic ledger, tenant authorization and telemetry\\
+\bottomrule
+\end{longtable}
+\section{Provider capability matrix}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}@{}}
+\caption{Provider capability assessment}\\
+\toprule
+\textbf{Candidate} & \textbf{Documented or proposed scope} & \textbf{Qualification gap} & \textbf{Qualified}\\ \midrule
+\endhead
+OpenAI image & Hosted text/image editing; docs checked & Exact model/account, alpha, cost, terms and egress & No\\
+PixelLab & Reference animation; API docs checked & Frame layout, entitlement, rights, deterministic extraction & No\\
+Ludo & REST/MCP and sprite assets; docs checked & Metered jobs, account, rights, no direct privileged MCP & No\\
+Diffusers / Stable Diffusion & Local conditioning; IP-Adapter docs checked & Weight license, revision, GPU and reproducibility & No\\
+FLUX & Image candidate from sprite guide & Exact weight/API license and output contract & No\\
+ComfyUI & Local workflow candidate; not independently verified here & Pin nodes; no arbitrary custom node execution & No\\
+TRELLIS.2 & Image-to-3D; official repository checked & Weight/code licenses, GPU, topology and materials & No\\
+Hunyuan3D & Local/cloud candidates from 3D guide & Exact version, territory, hardware, terms & No\\
+Meshy / Tripo & Hosted 3D candidates from 3D guide & Model ID, export/rig/remesh terms, cost and regions & No\\
+Blender / conventional & DCC baseline from 3D guide & Pin binary/scripts/export profile; license review & No\\
+\bottomrule
+\end{longtable}
+\section{Provider licensing and eligibility matrix}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.39\linewidth}@{}}
+\caption{Rights and eligibility evidence}\\
+\toprule
+\textbf{Evidence} & \textbf{Applies to} & \textbf{Gate}\\ \midrule
+\endhead
+Exact software and weight license & Local inference and DCC & Review version, redistribution, geography and obligations\\
+Hosted terms and API plan & Hosted providers & Automation, commercial use, retention and training reuse\\
+Source reference rights & All providers & Authorized owner, scope, territory, purpose and expiry\\
+Output and attribution & All release artifacts & Record allowed use and disclosure; legal review if unclear\\
+Confidentiality and egress & All external destinations & Approved destination and retention; deny missing evidence\\
+Cost and version & All profiles & Current bounded price and pinned version; unknown denies\\
+\bottomrule
+\end{longtable}
+\section{Reference API contracts}
+\begin{minted}[fontsize=\small,breaklines]{text}
+Proposed Python-style contracts (not repository symbols):
+BlobRef = (tenant, sha256, media_type, size_bytes)
+CapabilityDescriptor = (id, version, input_types,
+    output_types, limits, execution_profile, rights_ref)
+class CapabilityPort(Protocol):
+    def describe(self) -> CapabilityDescriptor: ...
+    def submit(self, request, lease, intent_key) -> JobRef: ...
+    def poll(self, job: JobRef) -> JobStatus: ...
+    def cancel(self, job: JobRef) -> CancelReceipt: ...
+    def collect(self, job: JobRef) -> CandidateRefs: ...
+class BlobPort(Protocol):
+    def quarantine(self, stream, limits, tenant) -> BlobRef: ...
+    def read_verified(self, ref, lease) -> BoundedStream: ...
+class BudgetLedger(Protocol):
+    def reserve(self, intent, upper_minor, currency) -> Permit: ...
+    def reconcile(self, intent, actual_minor, evidence): ...
+class ReleasePort(Protocol):
+    def promote(self, bundle, approval, expected_version): ...
+# Trusted orchestration, not an LLM tool with direct authority:
+permit = policy.authorize(request, descriptor, rights)
+intent = ledger.reserve_and_persist(request, permit)
+job = broker.submit_once(intent)
+# on ambiguous response: persist UNCERTAIN; reconcile
+candidate = blob.quarantine(broker.collect(job), limits, tenant)
+reports = verifier.verify(candidate, spec, pinned_profile)
+assert all_required_rules_pass(reports)
+approval = human_review(candidate, reports, spec, policy_epoch)
+bundle = packer.build(approval, pinned_profile)
+import_report = staging.import_verify(bundle)
+release_approval = reviewer.approve_bundle(bundle, import_report)
+publisher.promote_if_current(bundle, release_approval)
+
+\end{minted}
+\section{JSON and YAML schema examples}
+\begin{minted}[fontsize=\small,breaklines]{text}
+{
+  "schema_version": "game-asset/v1",
+  "asset_id": "hero.guard",
+  "project": "pilot",
+  "class": "sprite",
+  "canvas": [64, 64],
+  "pivot_px": [32, 58],
+  "alpha_policy": "binary",
+  "palette_id": "guard-v1",
+  "style_version": "style-v1",
+  "directions": ["east"],
+  "clips": {
+    "idle": {"frames": 4, "ms": 150, "loop": true},
+    "walk": {"frames": 8, "ms": 100, "loop": true},
+    "attack": {"frames": 6, "ms": 80, "loop": false}
+  },
+  "events_ref": "authored-events-v1",
+  "rights_ref": "fixture-rights-v1",
+  "target_profile": "fixture-engine-v1"
+}
+# Proposed YAML job profile
+schema_version: game-job/v1
+capability: sprite.animate
+provider_profile: fixture-v1
+data_class: synthetic
+max_attempts: 3
+max_runtime_seconds: 60
+budget: {currency: USD, upper_minor: 0}
+require_human_approval: true
+
+\end{minted}
+Illustrative values only. Production schemas enforce strict key sets, positive dimensions/durations, unique IDs, bounds, integer budgets, reference existence, class-specific invariants and exact versions. The fixture profile is not a live provider entitlement.
+\section{Artifact manifest example}
+\begin{minted}[fontsize=\small,breaklines]{text}
+schema_version: game-bundle/v1
+asset_id: hero.guard
+spec_digest: <sha256-of-canonical-spec>
+request_digest: <sha256-of-request>
+provider_profile: fixture-v1
+model_revision: unavailable-for-fixture
+reference_digests: [<sha256-of-reference>]
+candidate_digests: [<sha256-of-normalized-frame>]
+transform_profile: <pinned-tool-and-config-digest>
+package_digest: <sha256-of-bundle>
+validation_digest: <sha256-of-report>
+rights_record: fixture-rights-v1
+candidate_approval: <signed-record-id>
+import_report: <sha256-of-staging-report>
+release_approval: <signed-bundle-record-id>
+policy_epoch: 1
+actual_cost_minor: 0
+currency: USD
+
+\end{minted}
+Angle-bracketed values are illustrative placeholders, never production evidence. Canonicalize manifest excluding its own digest and signatures; bind all other fields to the signed release record. Store restricted prompts separately.
+\section{Workflow state-transition table}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\caption{Asset state transitions}\\
+\toprule
+\textbf{Transition} & \textbf{Authority} & \textbf{Precondition / effect}\\ \midrule
+\endhead
+Requested to Generated & broker/worker & eligible, reserved, intent; bounded bytes in quarantine\\
+Generated to Validated & validator & all required rules for exact digest, immutable evidence\\
+Validated to Reviewed & artist & calibrated rubric and identity; reject if uncertain\\
+Reviewed to Approved & approver & authenticated decision on digest/spec/policy/rights\\
+Approved to Packaged & packer & approved input digests, pinned tool, new bundle digest\\
+Packaged to Published & promoter & staging import pass; final release approval; recheck revocation and integrity\\
+Published to Integrated & engine owner & target import and deployed receipt\\
+Integrated to Deprecated & release owner & approved replacement or retirement; retention rules\\
+Any pre-release to rejected/failed/cancelled & authorized service & record reason; no publish; reconcile cost\\
+Rejected to new Requested & orchestrator & new attempt and digest; bounded budget; new approval\\
+Any to revoked/quarantined & rights/security reviewer & deny future publication; rollback pointer to valid bundle\\
+\bottomrule
+\end{longtable}
+\section{Security control matrix}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}
+\caption{Security enforcement}\\
+\toprule
+\textbf{Control} & \textbf{Enforcement point} & \textbf{Verification}\\ \midrule
+\endhead
+Complete mediation & Broker and promoter; only identities with effect rights & T03/T10/T14\\
+Least privilege and confinement & Scoped lease, sandbox, no ambient credential & T10\\
+Information flow & Egress PDP and data label & T11\\
+Separation of duties & Authenticated reviewer and independent publisher & T12/T14\\
+Integrity & Tenant CAS, manifest and policy epoch & T02/T13\\
+Resource governance & Atomic reserve and worker quotas & T18\\
+Revocation & Registry recheck and release CAS & T15/T17\\
+Audit & Durable intent and sanitized outcome & T04/T20\\
+\bottomrule
+\end{longtable}
+\section{Threat model and abuse cases}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.2\linewidth}>{\raggedright\arraybackslash}p{0.1\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}@{}}
+\caption{Threats and residual risks}\\
+\toprule
+\textbf{Threat / STRIDE} & \textbf{Boundary / precondition} & \textbf{Impact} & \textbf{Control} & \textbf{Test} & \textbf{Residual}\\ \midrule
+\endhead
+Spoof provider/reviewer (S) & Gateway/review; forged identity & Unauthorized generation/approval & Broker auth, identity-bound signature & T03/T12 & Compromised identity\\
+Metadata prompt injection (E) & Quarantine; malicious text & Privilege bypass & Never interpret data as authorization & T10 & Agent persuasion\\
+Corrupt/decompression bomb (D) & Parser; hostile file & Resource exhaustion & Bound compressed/decoded bytes, process quota & T05 & Parser zero-day\\
+Malformed mesh/URI (T/E) & Mesh decoder; external references & Crash or egress & Isolate parser, URI deny, finite/index bounds & T08/T10 & Parser zero-day\\
+Unsafe weights/custom nodes (E) & Worker; executable payload & Code execution & Pinned allowlisted dependencies, sandbox & T10 & Supply-chain compromise\\
+Reference/credential leakage (I) & Gateway/logs; restricted payload & Confidentiality loss & Data labels, broker handles, redaction & T11/T20 & Provider retention/covert channels\\
+Artifact substitution/tampering (T) & Store; mutable path & Unverified bytes released & CAS digest, immutable stream, signature & T02/T12 & Trusted store compromise\\
+Repudiation (R) & Job ledger; missing records & Billing/evidence dispute & Durable intent/outcome, externally anchored audit & T04/T20 & External audit loss\\
+Approval bypass (E) & Release; forged/missing approval & Unauthorized publication & Independent reviewer/promoter, policy epoch & T12/T14 & Collusion\\
+Quota/regeneration abuse (D) & Scheduler; concurrent jobs & Excess spend & Atomic reserve, deadline/attempt caps & T18 & Provider overcharge\\
+Cross-project leakage (I) & Storage/GPU; shared cache & Tenant disclosure & Tenant namespace, scoped lease, device cleanup & T02/T10 & Shared GPU timing\\
+Rights revocation/model drift (T) & Registry; stale eligibility & Unapproved use & Revocation gate, version expiry & T15/T17 & Late notice\\
+\bottomrule
+\end{longtable}
+\section{Verification and acceptance test catalog}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}@{}}
+\caption{Negative verification scenarios}\\
+\toprule
+\textbf{Scenario} & \textbf{Requirement / test} & \textbf{Expected result}\\ \midrule
+\endhead
+Unauthorized provider/unsupported capability & T03 / PROV-001 & Deny before submission\\
+Unknown license or confidential egress & T11 / SEC-002 & Deny and audit\\
+Malformed image/mesh & T05/T08 & Quarantine and reject\\
+Resource limit & T10 / SEC-001 & Terminate lease; no publish\\
+Timeout/lost response & T04 / PROV-002 & Reconcile before retry\\
+Duplicate job & T04 & Return existing intent; no second charge\\
+Budget exhausted & T18 / OPS-001 & Deny further generation\\
+Invalid manifest/hash & T13 / ART-001 & Deny promotion\\
+Missing or changed approval & T12/T14 & Deny; reapprove exact bytes\\
+Unauthorized publication & T14 / ART-002 & Deny and audit\\
+Rights revocation & T15 / ART-003 & Quarantine and controlled rollback\\
+Failed engine import & T09/T14 & Block publication\\
+Unbounded regeneration & T18 & Terminate at limit\\
+Model revision changed & T17 / EVAL-002 & Expire qualification\\
+PR attempts paid job & T19 / OPS-002 & Deny credentials and trigger\\
+Secret in logs & T20 / OPS-003 & Fail redaction test\\
+\bottomrule
+\end{longtable}
+\section{Benchmark workloads and evaluation rubrics}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
+\caption{Benchmark workloads}\\
+\toprule
+\textbf{Workload} & \textbf{Hard gates} & \textbf{Human / measured signals}\\ \midrule
+\endhead
+32px icon, inventory & Canvas, alpha, palette & Readability, style, correction time\\
+64px directional character & Frame count, pivot, direction & Identity and silhouette\\
+Walk and attack & Durations, authored events, loop policy & Contact, anticipation, seam\\
+HD, tileset, effect & Color space, bounds, edge compatibility & Style, tiling, temporal fit\\
+Low-poly and textured props & Scale, topology, UV/PBR, budget & Silhouette, material, time\\
+Rigged and animated character & Skeleton, weights, clip, import & Deformation, motion quality\\
+Hybrid render & Pinned scene/camera, sprite gates & Identity across direction, time and cost\\
+\bottomrule
+\end{longtable}
+Scoring protocol: mandatory rule failures reject regardless of rubric. Rate each applicable human dimension 0/1/2; require designated approval. Record unsupported provider/workload combinations. Report all attempted and accepted counts, failure reasons, confidence intervals when suitable, and actual correction minutes/cost. No measured results.
+\section{Implementation backlog and dependency graph}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.08\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}@{}}
+\caption{Implementation work packages}\\
+\toprule
+\textbf{Phase} & \textbf{Depends} & \textbf{Deliverable} & \textbf{Exit gate} & \textbf{Owner}\\ \midrule
+\endhead
+P0 & None & Pin baseline, ADR review, threat scope & Review approves gap matrix; no code change & Maintainer\\
+P1 & P0 & Binary CAS, manifest, authenticated approval, release & T02/T12/T13/T14/T15 pass with fixtures & Core/security\\
+P2 & P1 & Capability registry, job ledger, sandbox/broker, budget & T03/T04/T10/T11/T18 pass; isolation evidence & Core/security\\
+P3 & P2 & Sprite specs, profile, offline provider/validation & T01/T05/T07/T16; fixtures no external calls & Game engineer\\
+P4 & P3 & Idle/walk/attack, atlas, staged engine import & T06/T14; verified bundle and rollback & Artist/engineer\\
+P5 & P4 & Authorized comparative provider pilot & T17/T19; rights/security pass, measured results & Evaluation lead\\
+P6 & P2,P5 & Mesh/texture/rig/LOD workflow and importer & T08/T09; exact profile acceptance & 3D engineer\\
+P7 & P4,P6 & Pinned orthographic rendering and sprite bridge & Held-out motion rubric and lineage pass & Animation lead\\
+P8 & P5,P7 & Production release and monitoring & T15/T19/T20; incident/rollback exercise & Operations\\
+\bottomrule
+\end{longtable}
+\section{Operational readiness checklist}
+Before pilot: verified rights; approved isolation and gateway; scoped identity; pinned provider configuration; atomic budget; held-out corpus; negative tests. Before release: exact digest approval; staging import report; release pointer CAS; revocation check; retained previous valid bundle; rollback exercise. Before scale: measured acceptance and cost; SLOs; incident response; provider requalification; audit retention and access review. All items remain open until evidence is recorded.
+\section{Glossary and terminology}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}@{}}
+\caption{Terminology}\\
+\toprule
+\textbf{Term} & \textbf{Definition}\\ \midrule
+\endhead
+Candidate & Unapproved immutable generated or transformed content\\
+Capability & Versioned operation with typed constraints, not authority\\
+CAS & Content-addressed storage; also compare-and-swap when referring to state\\
+PDP / PEP & Policy decision point / enforcement point\\
+Qualification & Evidence for exact provider and execution profile\\
+Rights record & Authorized usage, terms, restrictions and reviewer\\
+Release approval & Authenticated decision binding final bundle and evidence\\
+Reproducibility & Preservation, tolerance replay or bitwise equality under named profile\\
+\bottomrule
+\end{longtable}
+\section{Research source and claim register}
+\noindent\textbf{S1: Repository sprite guide, v3, December 4, 2026} Source requirements, no executed benchmark. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://github.com/Notoriousjayy/latex-docs/blob/main/src/game-development/asset-pipelines/ai-assisted-sprite-generation-pipeline.tex}\par
+\noindent\textbf{S2: Repository 3D guide, v3, December 4, 2026} Source requirements, no executed GPU/engine tests. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://github.com/Notoriousjayy/latex-docs/blob/main/src/game-development/asset-pipelines/ai-driven-3d-model-generation-technical-games.tex}\par
+\noindent\textbf{S3: Vendor-Neutral Agent Runtime Integration and Qualification, December 7, 2026} Public baseline and proposed integration; implementation tree cross-checked. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://github.com/Notoriousjayy/latex-docs/blob/main/src/data-systems/ai-agent-engineering/technical-documents/agent-runtime-integration-and-qualification.tex}\par
+\noindent\textbf{S4: Custom Harness Engineering guide, November 2026} Proposed architecture and workflow patterns. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://github.com/Notoriousjayy/latex-docs/blob/main/src/data-systems/ai-agent-engineering/technical-documents/custom-harness-engineering-guide.tex}\par
+\noindent\textbf{S5: Secure AI Agent Harness Engineering, November 2026} Reference monitor, confinement and approval design. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://github.com/Notoriousjayy/latex-docs/blob/main/src/security/security-engineering/secure-agent-harness/secure-agent-harness-engineering.tex}\par
+\noindent\textbf{S6: OpenAI image generation guide, rolling} Documented generation/editing interface, no quality or rights result. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://developers.openai.com/api/docs/guides/image-generation}\par
+\noindent\textbf{S7: PixelLab Animate with Text Pro, rolling} Documented reference animation, not qualified. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://www.pixellab.ai/docs/tools/animate-with-text-pro}\par
+\noindent\textbf{S8: Ludo REST API, rolling} Documented programmatic asset generation, metered; no entitlement or rights proof. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://ludo.ai/developers/api}\par
+\noindent\textbf{S9: Hugging Face Diffusers IP-Adapter, rolling} Documented visual conditioning, not identity guarantee. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://huggingface.co/docs/diffusers/using-diffusers/ip_adapter}\par
+\noindent\textbf{S10: Microsoft TRELLIS.2 official repository, rolling} Image-to-3D candidate; license, hardware and accuracy unqualified. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://github.com/microsoft/TRELLIS.2}\par
+\noindent\textbf{S11: Khronos glTF 2.0 specification} Interchange semantics, not engine compatibility proof. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html}\par
+\noindent\textbf{S12: Godot AnimatedSprite2D documentation} SpriteFrames design; installed version not tested. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://docs.godotengine.org/en/stable/classes/class_animatedsprite2d.html}\par
+\noindent\textbf{S13: ISO/IEC/IEEE 42010:2022 public reference (via runtime specification)} Architecture-description framing; no conformance assessment. Access/review: December 7, 2026; mutable pages must be pinned at qualification.\par\url{https://www.iso.org/standard/74393.html}\par
+\section*{Proposed architectural decisions}
+\addcontentsline{toc}{section}{Proposed architectural decisions}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\caption{Proposed architectural decisions}\\
+\toprule
+\textbf{Decision} & \textbf{Alternatives / rationale} & \textbf{Consequence / gate}\\ \midrule
+\endhead
+GAE-ADR-01: Domain extension & Core-specific asset logic rejected; preserve inward dependencies & T01; maintainer review\\
+GAE-ADR-02: Separate capabilities & Agent runtime interface rejected for bounded asset jobs & T03/T04; versioned contracts\\
+GAE-ADR-03: Binary CAS & Text-map expansion rejected; isolate bytes and quarantine & T02/T13; storage review\\
+GAE-ADR-04: Two approval scopes & Candidate-only approval rejected for final package & T12/T14; identity review\\
+GAE-ADR-05: Offline-first & Live provider first rejected; preserve accepted ADR-0001 & T10/T19; security acceptance\\
+GAE-ADR-06: Hard-gated selection & Weighted-only selection rejected; rights cannot be traded & T03/T11/T17\\
+GAE-ADR-07: Deterministic processing & Model-generated runtime metadata rejected & T05/T06/T09\\
+GAE-ADR-08: Separate simulation & Visual collision/events rejected; authored semantics & T07; engine owner review\\
+GAE-ADR-09: Durable jobs and budget & Blind retry rejected; external effects require reconciliation & T04/T18\\
+GAE-ADR-10: Requalification & Mutable latest aliases rejected; version evidence expires & T17; operator review\\
+\bottomrule
+\end{longtable}
+\section*{Validation status and limitations}
+\addcontentsline{toc}{section}{Validation status and limitations}
+Repository source inspection and architecture crosswalk completed at the recorded baselines. No implementation repository changes, live provider tests, engine imports, benchmark trials, legal clearance, formal proofs or security penetration tests were performed. PlantUML source views accompany this document; actual PNG/SVG generation, repository compilation and Pages deployment require the existing CI workflow. See the sibling README and validation report. All proposed decisions require maintainer acceptance.
+\end{document}

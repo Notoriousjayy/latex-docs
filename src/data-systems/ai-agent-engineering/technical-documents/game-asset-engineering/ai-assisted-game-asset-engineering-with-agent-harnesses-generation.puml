@@ -1,0 +1,31 @@
+@startuml
+!include ../../../../../tooling/styles/plantuml/interaction/sequence-diagram-style.iuml
+title Generation sequence (proposed)
+participant "Orchestrator" as O
+participant "Policy / budget ledger" as P
+participant "Adapter" as A
+participant "Approved provider" as V
+database "Quarantine CAS" as Q
+O -> P : authorize + persist intent
+alt denied or insufficient budget
+  P --> O : deny
+else permitted
+  P --> O : scoped permit
+  O -> A : submit intent once
+  A -> V : bounded request
+  alt response lost
+    A --> O : UNCERTAIN
+    O -> A : reconcile, do not blindly retry
+  else handle returned
+    V --> A : job handle
+    loop until deadline / terminal
+      O -> A : poll
+      A -> V : query status
+      V --> A : status
+      A --> O : normalized state
+    end
+    A -> Q : bounded stream / digest
+    Q --> O : quarantined reference
+  end
+end
+@enduml

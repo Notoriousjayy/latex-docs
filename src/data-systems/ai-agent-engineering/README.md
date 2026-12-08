@@ -67,3 +67,7 @@ Curriculum edition 1.0, source review dated November 12, 2026. The program was d
 ## Application Security specialization
 
 - [Agent Harness Engineering for Application Security](../../security/application-security/agent-harness-engineering/README.md) — cross-domain reference architecture, AppSec workflow controls, Python example, PlantUML views, threat model and progressive implementation labs.
+
+## Game asset engineering harness companion
+
+- [AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses](technical-documents/game-asset-engineering/README.md) — proposed secure multimodal extension, typed contracts, artifact governance, verification, and phased implementation.

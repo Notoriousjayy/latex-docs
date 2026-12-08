@@ -58,3 +58,7 @@ The source uses an editable, native TikZ architecture diagram and requires no ex
 - [16-week AI Agent Engineering syllabus](../curriculum/ai-agent-engineering-comprehensive-syllabus.tex)
 - [Agent harness laboratory presentation](../curriculum/lab-presentations/l05-agent-harness.tex)
 - [Data Systems](../../README.md)
+
+## Game asset engineering harness companion
+
+- [AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses](game-asset-engineering/README.md) — proposed secure multimodal extension, typed contracts, artifact governance, verification, and phased implementation.

@@ -26,3 +26,7 @@ See the [game development index](../README.md) for the parent collection and rel
 Preserve original titles, citations, styles, and any LaTeX input paths. Place new files here only when they match this collection's purpose.
 
 Build/validate using the repository's supported LaTeX tooling; do not treat this index as evidence that all documents have compiled.
+
+## Game asset engineering harness companion
+
+- [AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses](../../data-systems/ai-agent-engineering/technical-documents/game-asset-engineering/README.md) — proposed secure multimodal extension, typed contracts, artifact governance, verification, and phased implementation.
