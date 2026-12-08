@@ -4,6 +4,8 @@ A developer-focused, source-controlled course on building secure, reliable, and 
 
 ## Start here
 
+- [Vendor-Neutral Agent Runtime Integration and Qualification](technical-documents/agent-runtime-integration-and-qualification.tex) — proposed implementation specification for Engineering Agent Harness, including runtime adapters, isolation, capability negotiation, benchmarking and policy-driven selection.
+
 - [Open-Source AI Coding Assistants and Autonomous Software Engineering Agents: Technical Evaluation](technical-documents/open-source-ai-coding-agents-technical-evaluation.tex) — security-first comparison of OpenCode, Cline, Aider, OpenHands, Goose, Tabby, and Kilo Code, including licensing, model routes, isolation, threat modeling, benchmark design and GitHub deployment controls.
 
 - [Engineering Software with AI Coding Agents](technical-documents/engineering-software-with-ai-coding-agents/README.md) — Codex and Claude Code across the SDLC, harness extensions, verification, isolation, security, and enterprise governance.
