@@ -61,4 +61,4 @@ The source uses an editable, native TikZ architecture diagram and requires no ex
 
 ## Game asset engineering harness companion
 
-- [AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses](game-asset-engineering/README.md) — proposed secure multimodal extension, typed contracts, artifact governance, verification, and phased implementation.
+- [AI-Assisted Game Asset Engineering Harness](game-asset-engineering/README.md) — proposed secure multimodal extension, typed contracts, artifact governance, verification, and phased implementation.

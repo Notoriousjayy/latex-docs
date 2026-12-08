@@ -70,4 +70,4 @@ Curriculum edition 1.0, source review dated November 12, 2026. The program was d
 
 ## Game asset engineering harness companion
 
-- [AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses](technical-documents/game-asset-engineering/README.md) — proposed secure multimodal extension, typed contracts, artifact governance, verification, and phased implementation.
+- [AI-Assisted Game Asset Engineering Harness](technical-documents/game-asset-engineering/README.md) — proposed secure multimodal extension, typed contracts, artifact governance, verification, and phased implementation.
