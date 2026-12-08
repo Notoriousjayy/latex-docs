@@ -6,6 +6,8 @@ Standalone technical references that complement the [AI Agent Engineering curric
 
 ## Documents
 
+- [Open-Source AI Coding Assistants and Autonomous Software Engineering Agents: Technical Evaluation](open-source-ai-coding-agents-technical-evaluation.tex) — 21-page, seven-platform evaluation covering reference architecture, licensing, model compatibility, execution isolation, threat modeling, controlled benchmarks, GitHub governance, and phased deployment. The architecture and scoring are proposals, not verified comparative benchmark outcomes.
+
 - [Engineering Software with AI Coding Agents](engineering-software-with-ai-coding-agents/README.md) — 30-chapter technical reference with editable TikZ diagrams, workflow patterns, implementation labs, reference skills and Python examples. Local standalone fallback build passed; repository CI and live agent qualification remain outstanding.
 
 - [Custom Harness Engineering for AI Coding Agents: Architecture, Design Patterns, Context Management, Verification Loops, and Enterprise Implementation with Claude Code and Codex](custom-harness-engineering-guide.tex) — 35 core sections, native TikZ diagrams, 30 patterns, 18 labs, source verification register and companion implementation. See the [capability register](custom-harness-engineering-capability-register.csv) and [reference examples](custom-harness-engineering-reference/README.md). Local standalone build and tests passed; native-agent and repository CI qualification remain outstanding.
@@ -31,6 +33,13 @@ From the repository root:
 ```bash
 make preflight
 make build-category-data-systems
+```
+
+To compile the open-source coding agent evaluation independently:
+
+```bash
+cd src/data-systems/ai-agent-engineering/technical-documents
+latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error open-source-ai-coding-agents-technical-evaluation.tex
 ```
 
 To compile the document independently:
