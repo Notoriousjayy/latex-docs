@@ -4,8 +4,8 @@
 
 ## Sources
 
-- [Sprite generation](../../../../../game-development/asset-pipelines/ai-assisted-sprite-generation-pipeline.tex)
-- [3D asset generation](../../../../../game-development/asset-pipelines/ai-driven-3d-model-generation-technical-games.tex)
+- [Sprite generation](../../../../game-development/asset-pipelines/ai-assisted-sprite-generation-pipeline.tex)
+- [3D asset generation](../../../../game-development/asset-pipelines/ai-driven-3d-model-generation-technical-games.tex)
 - [Runtime qualification](../agent-runtime-integration-and-qualification.tex)
 - [Custom harness](../custom-harness-engineering-guide.tex)
 

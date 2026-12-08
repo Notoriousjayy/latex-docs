@@ -282,6 +282,10 @@
 - [Architecture diagram 23 (TikZ fragment)](../src/data-systems/ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/diagrams/figure-23.tex) — ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/diagrams · **provisional** · non-standalone
 - [Architecture diagram 24 (TikZ fragment)](../src/data-systems/ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/diagrams/figure-24.tex) — ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/diagrams · **provisional** · non-standalone
 
+## ai-agent-engineering/technical-documents/game-asset-engineering (1)
+
+- [AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses: Multimodal Provider Integration, Sprite and 3D Asset Pipelines, Secure Execution, Artifact Governance, and Deterministic Verification](../src/data-systems/ai-agent-engineering/technical-documents/game-asset-engineering/ai-assisted-game-asset-engineering-with-agent-harnesses.tex) — ai-agent-engineering/technical-documents/game-asset-engineering · **reviewed**
+
 ## algebra (2)
 
 - [how matrices polynomials relate algebraic ops](../src/mathematics/algebra/how-matrices-polynomials-relate-algebraic-ops.tex) — algebra · **provisional**

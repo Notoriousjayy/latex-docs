@@ -5,3 +5,5 @@
 - New files: primary LaTeX specification, 20 PlantUML views, seven CSV registers, README and this report. Source-only changes; no implementation code changed. No JPG/JPEG outputs introduced.
 - Static consistency: unique requirement IDs and 30 sections; each phase has dependency and exit evidence; provider matrix contains no qualified provider. All implementation decisions proposed.
 - Pending: repository LaTeX build/warning audit, actual PlantUML PNG/SVG rendering, catalog/Pages verification, live provider/engine/security tests, benchmark data and legal review. Renderer workflow is main-only; rendered outputs and live Pages cannot be verified before merge and successful deployment. Do not bypass review/checks.
+
+- Initial LaTeX CI run 47972293888 failed before compilation because the new source was absent from the semantic inventory. This corrective commit registers the exact source blob, regenerates semantic catalog pages, fixes navigation paths, adds table captions and refines sequence/state/trust-boundary diagrams. Re-run status is not inferred from the correction.

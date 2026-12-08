@@ -1008,7 +1008,7 @@
 - [ch22 optical network security cornell notes](../src/cornell-notes/security/cybersecurity-reference/platform-network-and-iot/ch22-optical-network-security-cornell-notes.tex) — cybersecurity reference/platform network and iot · **provisional**
 - [ch23 optical wireless security cornell notes](../src/cornell-notes/security/cybersecurity-reference/platform-network-and-iot/ch23-optical-wireless-security-cornell-notes.tex) — cybersecurity reference/platform network and iot · **provisional**
 
-## data-systems (178)
+## data-systems (179)
 
 - [AI Agent Engineering: Comprehensive Developer Curriculum](../src/data-systems/ai-agent-engineering/curriculum/ai-agent-engineering-comprehensive-syllabus.tex) — ai-agent-engineering/curriculum · **provisional**
 - [L01: Agent system boundaries and LLM tool semantics (Beamer slides)](../src/data-systems/ai-agent-engineering/curriculum/lab-presentations/l01-agent-system-boundaries.tex) — ai-agent-engineering/curriculum/lab-presentations · **provisional**
@@ -1112,6 +1112,7 @@
 - [Architecture diagram 23 (TikZ fragment)](../src/data-systems/ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/diagrams/figure-23.tex) — ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/diagrams · **provisional** · non-standalone
 - [Architecture diagram 24 (TikZ fragment)](../src/data-systems/ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/diagrams/figure-24.tex) — ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/diagrams · **provisional** · non-standalone
 - [Engineering Software with AI Coding Agents: Codex, Claude Code, Agent Harnesses, and Autonomous Software Development Workflows](../src/data-systems/ai-agent-engineering/technical-documents/engineering-software-with-ai-coding-agents/engineering-software-with-ai-coding-agents.tex) — ai-agent-engineering/technical-documents · **reviewed**
+- [AI-Assisted Game Asset Engineering with Vendor-Neutral Agent Harnesses: Multimodal Provider Integration, Sprite and 3D Asset Pipelines, Secure Execution, Artifact Governance, and Deterministic Verification](../src/data-systems/ai-agent-engineering/technical-documents/game-asset-engineering/ai-assisted-game-asset-engineering-with-agent-harnesses.tex) — ai-agent-engineering/technical-documents/game-asset-engineering · **reviewed**
 - [Open-Source AI Coding Assistants and Autonomous Software Engineering Agents: Technical Evaluation](../src/data-systems/ai-agent-engineering/technical-documents/open-source-ai-coding-agents-technical-evaluation.tex) — ai-agent-engineering/technical-documents · **provisional**
 - [Data Governance Regulatory Applicability Register Template](../src/data-systems/enterprise-data-governance/standards-and-frameworks/registers/data-governance-regulatory-applicability-register-template.tex) — enterprise-data-governance · **provisional**
 - [Governance Compliance Evidence Register Template](../src/data-systems/enterprise-data-governance/standards-and-frameworks/registers/governance-compliance-evidence-register-template.tex) — enterprise-data-governance · **provisional**
