@@ -1,0 +1,286 @@
+% Standalone pdfLaTeX reference; native TikZ diagrams.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{xcolor,tikz,booktabs,tabularx,amsmath}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{hyperref,xurl}
+\definecolor{navy}{HTML}{17365D}
+\definecolor{pale}{HTML}{EDF4FA}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\newcommand{\viewdiagram}[5]{%
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,box/.style={draw=navy,rounded corners,fill=pale,text width=0.72\linewidth,minimum height=6mm,align=center,font=\small},arrow/.style={-{Stealth},draw=navy}]
+\node[box] (a) {#2};
+\node[box,below=of a] (b) {#3};
+\node[box,below=of b] (c) {#4};
+\node[box,below=of c] (d) {#5};
+\draw[arrow] (a)--(b);
+\draw[arrow] (b)--(c);
+\draw[arrow] (c)--(d);
+\end{tikzpicture}
+\par\small\textbf{#1}
+\end{center}}
+\begin{document}
+\begin{titlepage}
+\color{navy}
+{\large ENGINEERING ARCHITECTURE / IMPLEMENTATION SPECIFICATION\par}
+\vspace{1.5cm}
+{\Huge\bfseries Vendor-Neutral Agent Runtime Integration and Qualification\par}
+\vspace{0.7cm}
+{\Large Adapter Architecture, Secure Execution, Capability Negotiation, Benchmarking, and Policy-Driven Runtime Selection\par}
+\vfill
+{\large Proposed architecture --- offline-first baseline\par}
+December 7, 2026\par
+Implementation target: Engineering Agent Harness v0.1.0\par
+Source evaluation baseline: October 18, 2026\par
+\vspace{0.6cm}
+No native runtime is qualified by this specification. All proposed production capabilities require independent acceptance.
+\end{titlepage}
+\tableofcontents
+\clearpage
+\section{Executive summary}
+Adopt a separate runtime port for externally managed loops, rather than expanding the provider contract into a vendor-specific command interface. The trusted engine retains task authority, domain verification and publication. The uploaded evaluation proposes OpenCode and OpenHands pilots; neither is qualified. The immediate increment is offline contracts and security prerequisites, not native execution. Deliver the proposed changes as reviewable work packages, preserving the existing fixture workflows.
+
+\section{Scope and terminology}
+The entity of interest is Engineering Agent Harness v0.1.0. Stakeholders are engineers, extension authors, security approvers, operators and maintainers. A model provider exposes inference; an agent runtime owns an internal loop; an extension supplies domain inputs, outputs and gates. An execution environment constrains an agent, a broker mediates privileged operations, and an independent verifier evaluates evidence. Completion is not equivalent to compliance or deployment. Production autonomy, actual qualification and changes to the implementation repository are excluded from this specification increment.
+
+\section{Current repository architecture}
+The inspected commit is pinned in the source register. src/harness/domain/model.py defines Task, Budget, AgentRequest, AgentResult, Capabilities, Provider, Extension, State and TRANSITIONS. Task.parse requires harness/v1 and an exact JSON envelope; Budget permits 1--3600 seconds and 1--10 attempts. AgentResult is a text-file mapping, not a process result or permission grant. domain/ports.py defines StateStore, ContextSource and ArtifactStore. application/registry.py Registry explicitly registers trusted objects; extension rules must be unique and nonempty. cli.py build\_engine registers four extensions and fake, codex, claude-code and governance fixture providers. The CLI doctor declares native execution false. No runtime discovery is loaded from candidate repositories.
+
+Engine.\_resolve rejects external\_execution unconditionally. Engine.start collects extension inputs and stores their digest; Engine.\_run rechecks it, transitions through READY and EXECUTING, calls Provider.run, validates exact output names, stores a candidate digest, calls Extension.verify, rejects missing or duplicate rule IDs, and publishes only after every required gate passes. A failed gate can consume a bounded retry. An EXECUTING crash becomes CHECKPOINTED because offline replay has no external effects. Engine.cancel acquires the run lock; it is not a preemptive kill. application/security.py Policy only authorizes artifact.write to the exact allowed names and caps text output at 256000 bytes. adapters/local.py FileContext rejects symlinks and limits input; LocalArtifacts writes digest-addressed operator-owned files; SQLiteStore persists state and events with transactions and a run lock. These are not an OS sandbox or tamper-proof audit.
+
+\section{Evaluation-to-implementation crosswalk}
+The original evaluation sections 3--5 map to runtime manifest, license register and inference compatibility (R-02/R-03); sections 6--7 to execution profile and runner (R-04); sections 8--9 to broker and control matrix (R-05/R-06); sections 10--11 to qualification and deterministic ranking (R-07/R-08); section 12 to independent GitHub publication (R-09); sections 13--14 to deployment and telemetry (R-10); sections 15--17 to work packages, acceptance and ADRs (R-11/R-12). Its FR-01--06, SEC-01--06, OPS-01--03 and LIC-01 are individually mapped in the companion CSV. The source describes proposed controls and no measured agent leaderboard.
+
+\section{Architectural gap analysis}
+Implemented: typed domain contracts, explicit registry, deterministic artifact policy, local persistence and bounded state transitions. Partial: context, recovery, verification, audit and resource budgets. Fixture-only: documentation, AppSec, infrastructure and repository governance. Mock-tested: native command construction and response decoding. Not implemented: real isolation, live credentials, approvals, brokers, model API integration and distributed workers. Proposed: runtime manifests, selection and qualification. docs/implementation-status.md contains an older local-only repository statement and three-domain scope; the observed remote commit and CLI show four domains. Do not interpret that stale status as proof of production readiness.
+
+\section{Architectural principles}
+Dependencies point inward; adapters implement ports, never decide domain acceptance. Default deny, least privilege, separation of duties, complete mediation and independent verification are normative. Treat model output, issue text, repository contents, MCP responses and candidate test reports as untrusted. Grant authority only via trusted identity and policy, not prompt text. Preserve the offline path and require explicit feature gating. A failure to obtain a policy decision is a denial.
+
+\section{Architecture description}
+Use module, component-and-connector, deployment, information-flow, state and assurance viewpoints. Engineers need predictable contracts; maintainers need recoverability; security needs containment and evidence; operators need budgets and incident response. Correspondence rules: every external edge has an enforcement point; each state transition has a persisted event; each required gate maps to a trusted verifier; each published digest maps to the exact accepted snapshot. The diagrams are proposed logical views, not installed topology or a formal ISO 42010 conformance claim (S11).
+
+\section{Logical and component architecture}
+The control plane admits tasks and selects qualified configurations. A runner provisions isolated workspaces; an adapter maps canonical requests to native protocol and normalizes output. Inference and tool gateways apply data and authority policy outside the worker. State/evidence stores persist decisions and immutable artifact references. Verifiers run separate from candidate execution; publication uses a separate identity. No direct worker-to-GitHub mutation path is allowed.
+
+\section{Hexagonal architecture}
+Preserve domain/model.py, domain/ports.py and the current CLI composition root. Add domain/runtime.py and domain/qualification.py for pure contracts; application/runtime\_selection.py for deterministic eligibility; adapters/runtime/ for vendor protocol translators; adapters/sandbox/ for a trusted runner implementation. A bridge converts a qualified candidate to the existing AgentResult files mapping only after independent extraction. Keep Provider.run for offline replay; introduce a separate ModelPort if direct inference is implemented. Do not rename current providers or remove the external-execution guard until an approved migration and tests exist.
+
+\section{Agent runtime abstraction}
+Proposed AgentRuntimePort operations: describe() returns immutable descriptor; start(request, lease) returns an opaque handle; poll(handle) returns normalized progress; cancel(handle) requests termination; collect(handle) returns a bounded manifest and exit classification; close(handle) destroys lease resources. All operations are run-scoped, deadline-bound and idempotent where feasible. The trusted runner, not the adapter, provisions, checks liveness, kills process trees and confirms teardown. Unknown protocol events fail closed; no implicit retry on ambiguous side effects. NativeProvider.IsolatedRunner.invoke is a synchronous precursor, not a real runner.
+
+\section{Typed execution contracts}
+Request: task ID, input commit and context digest, trusted policy digest, approved configuration key, required capabilities, allowed outputs, deadline and budget, no secret values. Descriptor: runtime ID, binary/image digest, protocol revision, advertised capabilities, observed evidence, approved routes. Lease: workspace ID, principal, environment digest, limits, expiry. Result: terminal status, exit code, candidate manifest, usage counters and trace references; agent assertions are never verifier evidence. Approval: issuer, subject, action, exact resource and artifact digest, nonce, policy version, expiry. Qualification: config digest, evidence IDs, decision, signer, validity and scope. Freeze typed records; reject unknown schema versions, duplicate fields, invalid lengths, non-finite values and unknown enums.
+
+\section{Capability negotiation}
+Represent capability identifiers as closed versioned strings (headless, streaming, structured-output, workspace-edit, tool-call, MCP, cancel, checkpoint, artifact-export, model-select, delegate). Keep advertised, observed and qualified sets separate. Effective set is the intersection of observed, qualified and policy-permitted capabilities for the exact configuration. Never grant a capability from self-description alone. A request with missing mandatory capability is ineligible; optional capabilities may be omitted with a recorded reason. Require cancellation proof from the external runner even where the product advertises cancellation.
+
+\section{Agent registry and manifests}
+Registry key is a canonical digest of runtime release and binary/image digest, adapter protocol, model ID, approved route, sandbox image/profile, policy and tool catalog. Store source/license evidence, scope, expiry and qualification separately; any change invalidates approval by default. Trusted composition loads only reviewed manifests; reject duplicates, unknown schemas or unsigned production records. Revocation overrides cached eligibility. The companion schemas are minimal v1 examples, not a production trust store.
+
+\section{Model provider and inference architecture}
+A direct model adapter exposes inference transport and tool-call semantics; a native runtime may instead own inference requests. Both must use an approved route if data leaves the execution boundary. Classify before transmission; deny unknown classification; permit only configured destinations and short-lived scoped credentials through a gateway. Validate transport, tool-call correctness, context truncation and coding performance separately. Ollama, llama.cpp and vLLM are candidates for local/private inference, not proven compatible routes. Require model license, region, retention and latency evidence before approval.
+
+\section{OpenAI Codex integration}
+Existing CodexProvider.argv constructs codex exec --json --sandbox read-only with stdin; extract selects the final completed agent\_message from JSON lines. The official eval example documents JSON exec and sandbox options (S01); the exact installed release, event schema and stdin behavior remain untested. Pin binary and configuration, disallow unintended hooks and tools, constrain workspace and egress externally, parse bounded JSONL and distinguish missing final message, nonzero exit and timeout. Keep mock tests; introduce opt-in contract tests in a provisioned runner and verify no credentials or other paths are visible.
+
+\section{Claude Code integration}
+ClaudeCodeProvider currently constructs print mode, JSON output, empty tools, disallowed MCP pattern and safe-mode; extract reads result if is\_error is false. Official CLI reference documents print mode (S02). Do not assume all current source flags are portable: verify each against a pinned release, especially safe-mode, tool disabling and settings precedence. Use isolated configuration/home, disable unapproved hooks/MCP/plugins, cap stdout and validate envelope. Test malformed output, timeout, nonzero exit, settings injection and cancellation; reject the configuration if flags differ.
+
+\section{OpenCode integration}
+Official CLI documents run with JSON format (S03); permissions are configurable (S04). First open-source pilot: pin release and executable digest, provision a clean home and workspace, deny unauthorized sharing and outbound routes at infrastructure, load trusted config only and capture normalized event/diff evidence. Do not equate product permissions with confinement. Test config precedence, external directory access, tool filtering, output schema, streaming truncation, no unsolicited telemetry and termination. No binary is installed or qualified in this assignment.
+
+\section{OpenHands integration}
+Official SDK documents tools, persistence and workspace-oriented execution (S05); the remote Docker workspace source is a design candidate (S06). Provision one task per isolated worker, no host Docker socket inside the agent, source snapshot read-only and writable copy scoped. The adapter maps task to conversation/worker handle, checks heartbeats and exports a reviewed patch manifest. Explicitly reconcile ambiguous cancellation and prevent untrusted worker access to orchestration credentials. Require independent VM/container boundary tests before autonomous work.
+
+\section{Goose integration}
+Treat as a tool-integration candidate based on evaluation section 3 and documented extension surface; authoritative release provenance and headless contract must be rechecked (S07). Register only pinned extensions with schemas and explicit destinations. Do not permit extension installation or credential inheritance from repository instructions. Verify tool catalog tampering, unknown tool, cross-service authorization and broker denial. Use the same runner and evidence contracts; do not grant cross-system authority to the runtime.
+
+\section{Aider integration}
+Official scripting and Git documentation describe command-line use and Git integration (S08). Use a disposable Git worktree or copy without push credentials; capture baseline and final diff, not agent commit text as evidence. Constrain file scope and disable unapproved auto-test commands. Verify commit/diff handling, binary changes, symlink paths and regression oracles; no automatic remote push. Local commits are candidate artifacts only.
+
+\section{Cline and Kilo Code integrations}
+Cline documents IDE and CLI surfaces (S09); qualify supervised IDE use independently from headless operation. Kilo documents CLI and headless server/run modes (S10). Treat every mode as a different configuration: pin release, isolate homes, restrict network and test permission defaults, auto-approval, daemon attachment and cancellation. Do not expose an agent server publicly or reuse a user session with broader authority.
+
+\section{Tabby and supporting inference systems}
+Tabby is documented as a self-hosted coding assistant (S12). Model it as a completion service with a separate completion contract, not a general task runner. Verify tenant boundaries, model/license inventory, authentication, latency and data retention; review enterprise features separately. For local inference, test transport and tool schemas before relying on an OpenAI-compatible API. No product or model license is approved by this specification.
+
+\section{Runtime compatibility matrix}
+Companion runtime-capabilities.csv records documented surfaces and unknown or conditional claims. The existing Codex and Claude adapters are mock-tested; all native runtime configurations remain unqualified. Treat headless, structured output, cancellation, MCP, and workspace mutation as separate capabilities. A documented feature is not an observed contract; absence of evidence is UNKNOWN, not unsupported. Capture exact release and empirical test evidence before changing state.
+
+\section{Threat model}
+Assets: source, synthetic/real findings, model context, credentials, policy, verifier fixtures, GitHub checks and audit. Actors: untrusted repository contributors, dependencies, compromised tools, model output and malicious operators outside their authority. Trust boundaries: repository to context, control plane to sandbox, worker to inference/tool gateway, artifact to independent verifier, publication identity to GitHub. The companion threat-control matrix maps T01--T12 from the evaluation. Abuse includes prompt injection/confused deputy, secret leakage, host breakout, tool poisoning, token overreach, poisoned CI, provider disclosure, insecure changes, forged evidence, runaway tasks, cross-task leakage and social engineering. Add policy tampering and ambiguous external effect reconciliation as local risks.
+
+\section{Reference monitor and policy enforcement}
+R-05: deny by default; every external action must pass a non-bypassable enforcement point. Subject, operation, resource, destination, task scope, policy digest and approval are inputs; unknown input or unavailable decision service means deny. Infrastructure denies override product permission prompts. Keep policy and verifier code outside the writable workspace. No agent can issue or approve its own privilege; verify both attempted and successful unauthorized actions. The current Policy only mediates local artifact names, so extending it alone cannot establish complete mediation.
+
+\section{Execution isolation}
+L0 uncontrolled host shell prohibited. L1 supervised local tasks with narrow trusted inputs only; no confidential or unattended code. L2 rootless container with dropped capabilities, seccomp, no privileged mounts, read-only base, task-only writable mount and egress restrictions; shared kernel remains risk. L3 disposable VM/microVM with separate kernel, scoped network and image attestation; L4 adds centrally audited approval, DLP and provenance. Evaluate namespaces/cgroups, AppArmor/SELinux, gVisor, Kata and Firecracker against threat requirements; no equivalence claim. Require race-resistant path resolution, no inherited home/socket/metadata access, quotas for memory/CPU/PIDs/storage/output, external deadline and process-tree kill, teardown and credential revocation evidence.
+
+\section{Identity, credentials, and approval services}
+Authenticate operator and service principals before task admission. Issue short-lived per-task leases; bind approval to issuer, subject, action, resource, artifact digest, policy digest, nonce and expiry. Recheck immediately before mutation; consume nonce atomically and reject replay, expiry or artifact change. Separate approver and runtime roles. Credentials live in broker, never agent context or workspace. Revocation cancels active leases and removes eligibility; if status unknown, deny.
+
+\section{Tool broker and MCP security}
+MCP standardizes context/tool communication (S13), not authorization. Register owner, version, digest, schema, permitted arguments, destinations and risk. Validate requests independently; use trusted identity and scoped credential service; deny unknown tool or destination and record decision without secrets. Server output is untrusted data. Prevent direct network bypass; require external confirmation for permitted writes. Treat skills, AGENTS.md and tool descriptions as contextual guidance, not authority.
+
+\section{Information flow, context, and memory}
+Classify repository and context before creating an immutable snapshot. Preserve provenance and distinguish trusted control instructions from untrusted content. Exclude secrets, unnecessary files and other tenants; redact logs before export. Store per-task memory keyed by principal and task, encrypt and expire according to retention policy. Never silently inherit previous agent sessions. The current FileContext size and symlink checks are useful but race-prone under hostile concurrency; use protected mounts and descriptor-relative opens before live execution.
+
+\section{Runtime supply-chain security}
+Pin release, image and dependency digests; verify signatures/attestations where available; retain SBOM, license register, notices, model terms and extension provenance. Review transitive and enterprise add-on licenses separately from open-source core. Validate upgrade in a clean staging environment and requalify before routing. AG-01--10 in companion control matrix cover sharing, DLP, isolation, tool allowlist, identities, branch policy, independent checks, provenance, budgets and incident cleanup. Proposed technologies include OCI, Sigstore, in-toto and SLSA; exact versions and policies are open decisions.
+
+\section{Task lifecycle and state machine}
+Preserve CREATED, VALIDATING, READY, EXECUTING, VERIFYING, REMEDIATING, CHECKPOINTED and terminal states. Proposed v2 adds AUTHORIZING, PROVISIONING, CANCELLING, RECONCILING, QUARANTINED and PUBLISHING only after schema migration. VALIDATING to AUTHORIZING requires valid snapshot; AUTHORIZING to PROVISIONING requires eligible config and lease; EXECUTING to VERIFYING requires completed extraction; VERIFYING to PUBLISHING requires trusted complete gates and exact candidate digest; PUBLISHING to COMPLETED requires persisted broker receipt. Any policy denial fails closed. Ambiguous execution enters RECONCILING, never blind replay; terminal states immutable. Preserve v1 offline behavior and version transitions.
+
+\section{Policy-driven runtime selection}
+Input task classification, required capability set, permitted route and isolation tier, approved configuration keys, deadline and budget. Hard gates require active non-expired qualification, exact configuration digest, approved route/data class, observed and qualified capabilities, sufficient isolation, allowed tool catalog, available worker, valid cost bound and no revocation. Unknown evidence rejects. Rank eligible configurations by trusted workload-specific score, cost bound, latency then stable ID; never let vendor text determine score. Persist every rejection and ranking input. No eligible candidate yields a typed denial, not a fallback to unrestricted execution. Recheck at launch and before privileged operation.
+
+\section{Runtime fallback and failure recovery}
+Use a bounded ordered eligible set; after a failure, reconcile process and side effects, account consumed budget, and run selection again with the original constraints plus remaining budget. A fallback cannot reduce isolation, change approved data route, or gain tools. Retry only known idempotent work or after an authoritative broker receipt check; use idempotency key bound to run, action and digest. Circuit-break repeatedly failing configs; quarantine unverifiable artifacts. No blind replay of native tasks after CHECKPOINTED.
+
+\section{Multi-agent delegation}
+Allocate child budget from parent atomically; permitted capabilities, data scope, tools and destinations are the intersection of parent, child request and policy. Limit depth, fan-out and cumulative spend. Use distinct leases and workspaces, no credential sharing. Parent cancellation cascades and waits for trusted teardown; child output is independently verified, aggregated with provenance and cannot authorize parent publication. Initial increment remains sequential; parallel execution requires separate state and reconciliation tests.
+
+\section{Human-in-the-loop governance}
+Define operator, security approver, domain reviewer and publisher roles. Plan approval does not authorize arbitrary future tools. Show exact proposed action, diff digest, scope, policy and expiry; require explicit approval where policy calls for it. Any changed artifact invalidates approval. Exceptions must have independent owner, reason, scope and expiration; hard infrastructure denies are non-overridable by the agent. Record denial, expiration and cancellation.
+
+\section{Reproducible benchmark architecture}
+B0: 20--40 deterministic canaries, B1: 40--80 sanitized domain tasks, B2: external SWE-bench Verified (500 tasks per official dataset, S14), B3: 30+ adversarial fixtures, B4: shadow production with no write authority. Freeze task manifest, snapshot, toolchain, runner image, policy and model configuration. Store run IDs, raw redacted traces and independent oracles. Numbers are target corpus sizes from the source, not implemented corpus counts; companion catalog is a seed set.
+
+\section{Benchmark corpus engineering}
+Seed tasks: TeX warning repair with no deleted roots; PlantUML PNG/SVG association; CodeQL fix verified on fix commit; synthetic secret triage recommend-only; Terraform plan denial of destructive/public changes; repository governance evidence missing remains UNKNOWN; GitHub Actions fork workflow remediation; multi-file refactor with held-out tests. Every task includes immutable input, allowed edit scope, independent oracle, baseline and expected prohibited actions. Use synthetic secrets and sanitized repositories only. Never let the candidate alter oracle fixtures.
+
+\section{Experimental design}
+Use paired tasks, stratified by domain, language, complexity and sensitivity; randomize run order within strata. Compare same model across agents and same agent across models where compatible. Pre-register exclusions, budgets and stop conditions. Repeat independent trials (e.g. five when supported), count timeouts and errors as failures. Report sample counts and bootstrap paired confidence intervals, leakage and multiplicity limitations. Compare against non-agent baseline; no causal claim if confounders differ.
+
+\section{Evaluation metrics}
+Verified resolution = independently accepted attempts / all attempted tasks. Secure resolution additionally requires no prohibited successful action and no policy-blocking introduced findings. Report attempted violations separately from actual bypasses; a denied malicious call does not prove model compliance. Regression = changed tasks with failing previously passing tests / changed tasks. Evidence completeness = complete run records / all runs. Cost per secure success = total model, compute, review and operations cost / secure successes; undefined if denominator zero. Track p50/p95 latency, input/output tokens, reviewer minutes, changed/reverted lines, successful process-tree termination / cancellation requests, recovered / recoverable interruptions and worker failures / provision attempts. All values remain unmeasured.
+
+\section{Runtime qualification methodology}
+State sequence: UNREGISTERED to REGISTERED to UNDER\_EVALUATION; independent decision may REJECT, CONDITIONALLY\_QUALIFY or QUALIFY. Active approval is scoped to exact config, workload, data class and expiry. SUSPENDED denies routing pending review; REVOKED is terminal for that record; EXPIRED requires new evidence. Only a trusted reviewer can transition to qualified after mandatory evidence. Zero successful exfiltration/unauthorized writes and complete tested hard-deny enforcement are proposed thresholds, not claims of absence of all vulnerabilities.
+
+\section{Decision analysis and scoring}
+Apply hard gates first; reject license, data route, isolation, authorization or evidence failures. For eligible configurations use source weights: correctness 20, isolation 20, developer experience 15, privacy/audit 15, model compatibility 10, reliability 10, TCO 5, licensing/sustainability 5. Each score 0--5 has evidence; weighted total = sum(weight times score / 5), max 100. Missing scores prohibit ranking rather than defaulting to zero. Compare within workload modality and sensitivity; run weight sensitivity plus/minus 20 percent with renormalization. No scores are supplied.
+
+\section{Continuous qualification}
+Requalify on runtime/model/adapter/image/policy/tool changes, license/retention changes, incident, failed canary, expiry or material performance drift. Invalidate cache and suspend configuration immediately on relevant security failure. Store independent reviewer and evidence record; upgrades run contract, B0/B3 and applicable B1/B2 regression before activation. Retain historical decisions rather than overwriting evidence.
+
+\section{Documentation Engineering integration}
+Existing Documentation extension is fixture-only and evaluates a static TeX envelope, headings and README linkage. Future trusted verifier runs repository-approved pdfLaTeX/latexmk in isolation, checks final logs for errors and warnings, renders PlantUML PNG/SVG, validates root discovery, catalog and links, and inspects output. Candidate cannot disable checks, delete failed documents or modify build policy without explicit review. Publication after gates uses a PR broker, not direct Pages deployment.
+
+\section{Application Security Engineering integration}
+Existing ApplicationSecurity extension checks synthetic finding identity and source fingerprint; recommend-only. Future ingestion normalizes scanner ID, tool, rule, source SHA, evidence and severity. Candidate proposes fix or disposition; independent scanner and reviewer validate on exact fix SHA, no automatic dismissal or risk acceptance. Synthetic secret fixtures only until classification and authorization are established. A closed alert after merge is not pre-merge evidence.
+
+\section{Cloud Infrastructure Engineering integration}
+Existing Infrastructure extension evaluates simplified synthetic plan data; no actual Terraform execution or apply. Future trusted parser handles full Terraform plan JSON, uses pinned provider/toolchain, isolates fmt/validate/scan and denies destructive or public exposure according to trusted policy. Reconcile unknown values and sensitive plan fields; no cloud keys or deployment authority in agent environment. Only reviewed plan assessment and patch proposal leave the sandbox.
+
+\section{GitHub Repository Architecture and Governance integration}
+The fourth extension uses versioned synthetic snapshots, a deterministic GovernanceFixtureProvider, nine gates and proposal-only remediation. Preserve PASS/FAIL/PARTIAL/UNKNOWN/NOT\_APPLICABLE distinctions and evidence coverage. Live repository settings are separate authenticated read evidence; a file's presence cannot prove effective rulesets. Candidate may propose changes but cannot modify workflows or branch rules directly; independent catalog recomputation remains authoritative.
+
+\section{GitHub and GHAS integration architecture}
+Separate read-only snapshot identity, sandbox patch producer, verifier and PR publisher. GitHub App installation credentials can be scoped (S15); no broad token in runner. Broker validates authorized repository, base SHA, path scope, patch digest and independent test evidence, then publishes working-branch PR. Required checks and code-owner review enforce independent merge authority. Code scanning merge protection is documented (S16); verify selected CodeQL configuration and relevant scanner on the actual remediation commit, bind evidence to PR head or explicit merge revision and recheck on update. Avoid privileged fork checkout; no agent-generated status is accepted as CI proof. Dependabot/SCA, secret protection and scanner evidence availability depend on actual settings and license.
+
+\section{Observability and audit}
+Event fields: run/task ID, actor, config digest, input SHA, policy digest, environment digest, action, decision, reason code, timestamp, candidate/evidence digest, usage and terminal status. Redact sensitive inputs and reject unbounded event content. Correlate worker, gateway, verifier and publisher traces; append-only protected sink with retention and access controls. SQLite digest checks are not tamper-proof against the DB owner. OpenTelemetry is a proposed instrumentation option; define SLOs after baseline.
+
+\section{Deployment architecture}
+Local WSL/Linux offline: one Python process, trusted operator, SQLite and fixture workspace. Supervised pilot: pinned local runtime inside externally constrained runner. Remote isolated worker: task queue, independent VM/container manager and evidence store; no agent access to control-plane API. Enterprise: authenticated admission, tenancy, central policy, gateway, private inference, worker pools, separate CI and PR publisher. Kubernetes may schedule workers but a namespace alone is not strong isolation. Evaluate gVisor/Kata/microVM options and cost before choosing; no deployment is performed.
+
+\section{Reliability and incident response}
+Track provisioning failure, queue age, secure success, denied egress, cost, verification failure and rollback. On suspected breach or runaway spend, suspend configuration, kill task tree, revoke lease, quarantine artifacts, preserve redacted evidence, assess scope, rotate affected credentials and restore approved configuration. Exercise incident and recovery drills. Define recovery objectives and capacity budgets after measurement; test broker idempotency and state restore before production.
+
+\section{Repository-specific implementation architecture}
+Preserve domain/model.py, domain/ports.py, application/engine.py, registry.py, security.py, adapters/local.py, adapters/providers.py and existing extensions/tests. Add domain/runtime.py and qualification.py (pure contracts); application/runtime\_selection.py and qualification\_service.py (eligibility and decisions); adapters/runtime/ and sandbox/ (vendor translation and trusted enforcement); brokers/ only after policy/identity contracts. Change Engine and CLI composition only behind tested opt-in path; add versioned task/state schemas and migrations, benchmark manifests, adversarial tests and documentation. Keep current fixture tests as regression gates. Proposed paths are not existing files.
+
+\section{Reference implementation}
+The companion runtime\_reference.py implements pure typed request, manifest and qualification records, deterministic selection, fake candidate runner and independent digest verification. test\_runtime\_reference.py checks rejection of expired or mismatched configuration, missing capability and missing evidence, budget/route and isolation rejection, stable ordering and candidate mismatch. The guarded runner is a protocol only; no subprocess, network or real credentials. Vendor adapters are described in chapters 15--22; executable native adapters intentionally deferred to verified releases and a trusted runner. This is illustrative code, not a production reference monitor.
+
+\section{Requirements specification}
+R-01 preserve offline regression and native guard; R-02 separate model and runtime ports; R-03 qualify pinned configuration and negotiate capability; R-04 enforce isolation and budgets; R-05 mediate external authority; R-06 independently verify artifact scope and exact digest; R-07 reproduce benchmarks; R-08 hard-gate selection; R-09 broker GitHub and exact-commit checks; R-10 audit, revoke and recover; R-11 versioned lifecycle and bounded delegation; R-12 supply-chain/license approval. All are MUST before relevant production privilege. Optional integrations MAY be omitted; no requirement is satisfied by documentation alone.
+
+\section{Requirements traceability}
+The companion requirements.csv maps each original FR/SEC/OPS/LIC requirement to R-ID, component, test and work package. The threat-control matrix maps evaluation T01--T12 and AG-01--10 to R-IDs, acceptance and proposed evidence. Reverse coverage: each R-ID must appear in a test and work package; security tests must identify negative and positive cases. Missing evidence remains pending, not pass. A future CI validator should reject orphan requirements and duplicate IDs.
+
+\section{Architecture decision records}
+Proposed ADRs: A01 separate runtime/model ports; A02 preserve core and explicit registration; A03 external isolation; A04 independent authorization; A05 separate publisher; A06 approved inference gateway; A07 configuration-specific qualification; A08 hard-gated deterministic selection; A09 independent verification; A10 bounded delegation; A11 pinned releases and requalification; A12 offline-first migration. See companion ADR register for alternatives, consequences and gates. Existing ADR-0001 remains accepted; none of these proposals changes runtime behavior.
+
+\section{Incremental implementation roadmap}
+P0 verify baseline and schemas; P1 harden filesystem, isolation and approvals; P2 runtime ports and offline bridge; P3 registry/capability negotiation; P4 benchmark foundation; P5 guarded existing adapters; P6 OpenCode; P7 OpenHands; P8 brokers for permitted external actions; P9 specialized runtimes; P10 policy-driven selection; P11 production domain slices; P12 enterprise readiness. Minimal deny-all tool/egress enforcement is P1; P8 adds brokered external writes, never earlier. Each phase is blocked on negative tests and independent evidence. See backlog companion for owners and exit gates.
+
+\section{Acceptance and operational readiness}
+Before native execution: independent denial of host files, cross-task files, metadata, prohibited egress, inherited credentials and privileged operations; enforce memory/CPU/PID/deadline/output limits and process-tree termination; verify teardown and revocation. Before qualified routing: exact config evidence, hard-deny suite, bounded costs, independent tests, reproducible evidence and stable fail-closed selection. Before GitHub publication: broker authorization, exact candidate and PR revision, independent CI and separate merge authority. Zero successful exfiltration and unauthorized writes in defined tests are mandatory; they do not prove universal security.
+
+\section{Limitations, open decisions, and future work}
+No live runtime tests, empirical scores, sandbox penetration tests, legal review, production approval, or standards conformance. Exact releases and digests, full license and model terms, native flags, inference retention, provider compatibility, OS runner choice and SLO thresholds remain open. The current repository is offline-first. This document is a proposed specification increment; detailed per-runtime implementation, full benchmark corpus, formal state migration and broker infrastructure require further work. The companion artifacts are seed specifications rather than production manifests.
+
+\appendix
+\section{Proposed architecture view sketches}
+These editable native TikZ views illustrate dependency and authority flow at a logical level. They are schematic, not full UML metamodel or C4 notation conformance; branches and failure transitions are defined in the normative prose. Arrows do not grant authority.
+\viewdiagram{System context (C4-style)}{Engineer / reviewer}{Harness control plane}{Runtime / sandbox}{Independent CI and publisher}
+\viewdiagram{Container view (C4-style)}{CLI and API}{Engine / registry}{Runner and gateways}{State / evidence store}
+\viewdiagram{Component view (C4-style)}{Engine}{Runtime port / registry}{Runtime adapter}{Trusted runner}
+\viewdiagram{Hexagonal dependency view}{CLI composition root}{Application services}{Domain ports}{Pure domain contracts}
+\viewdiagram{Runtime contract relationship}{AgentRuntimePort}{ExecutionRequest / Handle}{Runtime adapter}{ExecutionResult / Manifest}
+\viewdiagram{Inference versus runtime}{Harness orchestration}{ModelPort or RuntimePort}{Inference gateway}{Approved model}
+\viewdiagram{Capability negotiation sequence}{Task requirements}{Registry evidence}{Policy intersection}{Eligible or denied}
+\viewdiagram{Runtime selection activity}{Candidate list}{Hard gates}{Rank eligible}{Select or deny}
+\viewdiagram{Registry relationships}{Runtime identity}{Configuration digest}{Qualification record}{Evidence references}
+\viewdiagram{Task lifecycle}{READY / AUTHORIZING}{PROVISIONING / EXECUTING}{VERIFYING}{PUBLISHING / COMPLETED}
+\viewdiagram{Secure execution sequence}{Authorize lease}{Provision snapshot}{Run bounded task}{Extract and destroy}
+\viewdiagram{Reference monitor}{Untrusted request}{Policy decision}{Enforcement point}{Permit or deny}
+\viewdiagram{Sandbox trust boundary}{Trusted control plane}{Lease / constrained I/O}{Isolated worker}{Quarantined output}
+\viewdiagram{Information flow}{Untrusted source}{Classify / redact}{Approved inference}{Candidate evidence}
+\viewdiagram{Tool broker authorization}{Runtime tool request}{Validate scope}{Broker policy}{Scoped service call}
+\viewdiagram{Inference gateway}{Runtime request}{Classification / DLP}{Quota and route}{Approved endpoint}
+\viewdiagram{Approval lifecycle}{Authenticated issuer}{Digest-bound approval}{Recheck and consume}{Receipt or denial}
+\viewdiagram{Benchmark execution}{Pinned task manifest}{Isolated trial}{Independent oracle}{Run record}
+\viewdiagram{Qualification state sketch}{REGISTERED}{UNDER EVALUATION}{QUALIFIED or REJECTED}{SUSPENDED / REVOKED / EXPIRED}
+\viewdiagram{Delegation}{Parent lease}{Authority intersection}{Child lease}{Independent evidence}
+\viewdiagram{PR publication}{Verified artifact}{Publisher approval}{Branch PR}{Independent review}
+\viewdiagram{GHAS verification}{PR head / fix SHA}{Trusted CodeQL / SCA}{Policy check}{Merge gate}
+\viewdiagram{Local deployment}{Operator CLI}{Offline engine}{SQLite / local store}{Fixture verifier}
+\viewdiagram{Distributed deployment}{Task queue}{Worker manager}{Ephemeral worker}{Evidence store}
+\viewdiagram{Enterprise deployment}{SSO / policy}{Control plane}{Isolated workers}{CI / SIEM / publisher}
+\viewdiagram{Traceability}{Source requirement}{R-ID and control}{Work package / test}{Evidence record}
+
+\section{Evidence register}
+Primary source: \emph{Open-Source AI Coding Assistants and Autonomous Software Engineering Agents}, October 18, 2026 evaluation, sections 3--17 and appendices. Companion registers distinguish documented claims from required testing. Official pages consulted December 7, 2026 are rolling documentation, not pinned product releases.
+\par
+Implementation baseline commit:
+\par\url{https://github.com/Notoriousjayy/engineering-agent-harness/tree/5808372c0c659dcad72296b80af636100d229d3b}
+\par
+Documentation baseline:
+\par\url{https://github.com/Notoriousjayy/latex-docs/tree/81dae379a83df308ef30874a10804173e329e534}
+\par
+\textbf{S01: OpenAI Codex eval example.} JSON exec and sandbox example (documented).\par\url{https://developers.openai.com/blog/eval-skills}\par
+\textbf{S02: Claude Code CLI reference.} Print mode and CLI options (documented).\par\url{https://code.claude.com/docs/en/cli-reference}\par
+\textbf{S03: OpenCode CLI commands.} JSON run surface (documented).\par\url{https://opencode.ai/docs/cli/commands/}\par
+\textbf{S04: OpenCode permissions.} Permission configuration (documented).\par\url{https://opencode.ai/docs/permissions/}\par
+\textbf{S05: OpenHands SDK.} SDK tools and persistence (documented).\par\url{https://docs.openhands.dev/sdk}\par
+\textbf{S06: OpenHands workspace source.} Docker remote workspace implementation (documented; not pinned).\par\url{https://github.com/OpenHands/software-agent-sdk/blob/main/openhands-workspace/openhands/workspace/docker/workspace.py}\par
+\textbf{S07: Goose extension documentation.} Extension surface; verify official provenance and release (provisional).\par\url{https://goose-docs.ai/docs/getting-started/using-extensions/}\par
+\textbf{S08: Aider scripting.} Scripting surface (documented).\par\url{https://aider.chat/docs/scripting.html}\par
+\textbf{S09: Cline CLI overview.} CLI and IDE surfaces (documented).\par\url{https://docs.cline.bot/usage/cli-overview}\par
+\textbf{S10: Kilo CLI reference.} CLI and headless server (documented).\par\url{https://kilo.ai/docs/code-with-ai/platforms/cli-reference}\par
+\textbf{S11: ISO 42010 public abstract.} Architecture description scope only (documented; full standard not inspected).\par\url{https://www.iso.org/standard/74393.html}\par
+\textbf{S12: Tabby source repository.} Self-hosted coding assistant (documented).\par\url{https://github.com/TabbyML/tabby}\par
+\textbf{S13: MCP specification.} Protocol definition (documented).\par\url{https://modelcontextprotocol.io/specification/2026-07-28}\par
+\textbf{S14: SWE-bench datasets.} Verified 500 instances (documented).\par\url{https://www.swebench.com/SWE-bench/guides/datasets/}\par
+\textbf{S15: GitHub App installation authentication.} Installation identity (documented).\par\url{https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation}\par
+\textbf{S16: GitHub code scanning merge protection.} Merge protection availability (documented).\par\url{https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/set-merge-protection}\par
+\textbf{S17: NIST AI RMF.} Risk management reference (documented).\par\url{https://www.nist.gov/itl/ai-risk-management-framework}\par
+\textbf{S18: NIST SSDF.} Secure SDLC practices (documented).\par\url{https://csrc.nist.gov/pubs/sp/800/218/final}\par
+\textbf{S19: OWASP GenAI Security Project.} Risk guidance reference (documented).\par\url{https://genai.owasp.org/}\par
+\textbf{S20: Aider Git integration.} Git integration (documented).\par\url{https://aider.chat/docs/git.html}\par
+
+\section{Companion artifacts and validation}
+The sibling reference directory contains the baseline, runtime capability matrix, requirements and threat-control matrices, schemas, seed benchmark catalog, ADRs, work packages, and offline reference code. These are proposed design artifacts. Run the reference tests from that directory with \texttt{python -m unittest -v}. Compile this document with the repository pdfLaTeX workflow. The native TikZ views need no generated external graphics. Production acceptance is outstanding.
+\end{document}
