@@ -9,6 +9,7 @@ Rendered PlantUML assets, not independently authored documents. The adjacent dia
 | File | Type |
 |---|---|
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-approval.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-approval.svg) | Rendered SVG |
+| [`ai-assisted-game-asset-engineering-with-agent-harnesses-cloud-deployment.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-cloud-deployment.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-context.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-context.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-deployment.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-deployment.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-engine.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-engine.svg) | Rendered SVG |
@@ -17,7 +18,9 @@ Rendered PlantUML assets, not independently authored documents. The adjacent dia
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-generation.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-generation.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-hybrid.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-hybrid.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-information-flow.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-information-flow.svg) | Rendered SVG |
+| [`ai-assisted-game-asset-engineering-with-agent-harnesses-job-reconciliation.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-job-reconciliation.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-lifecycle.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-lifecycle.svg) | Rendered SVG |
+| [`ai-assisted-game-asset-engineering-with-agent-harnesses-local-deployment.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-local-deployment.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-mesh.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-mesh.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-modules.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-modules.svg) | Rendered SVG |
 | [`ai-assisted-game-asset-engineering-with-agent-harnesses-monitor.svg`](ai-assisted-game-asset-engineering-with-agent-harnesses-monitor.svg) | Rendered SVG |
